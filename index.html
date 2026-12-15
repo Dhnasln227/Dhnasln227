@@ -749,9 +749,9 @@
     .mobile-sheet-toggle { display: none; touch-action: none; }
 
     /* Açılış ekranı */
-    .app-loader { position:fixed; inset:0; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:28px; background:radial-gradient(ellipse at 50% 42%,#111d32 0%,#080e1b 42%,#04070e 100%); opacity:1; visibility:visible; transition:opacity .55s ease,visibility .55s ease; }
+    .app-loader { position:fixed; inset:0; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:28px; background:#000000; background-color:#000000; background-image:none; opacity:1; visibility:visible; transition:opacity .55s ease,visibility .55s ease; }
     .app-loader.is-hidden { opacity:0; visibility:hidden; pointer-events:none; }
-    .loader-logo { width:min(58vw,260px); max-height:180px; object-fit:contain; filter:drop-shadow(0 12px 35px rgba(34,211,238,.12)); animation:logoReveal 1s cubic-bezier(.2,.8,.2,1) both; }
+    .loader-logo { width:min(58vw,260px); max-height:180px; object-fit:contain; filter:none; animation:logoReveal 1s cubic-bezier(.2,.8,.2,1) both; }
     .loader-caption { position:absolute; bottom:max(42px,env(safe-area-inset-bottom)); min-height:28px; color:#dbeafe; font-size:13px; font-weight:500; letter-spacing:.32em; text-transform:uppercase; text-align:center; text-shadow:0 0 22px rgba(96,165,250,.35); }
     .loader-caption span { display:inline-block; animation:captionIn .65s ease both; }
     .loader-caption.changing span { animation:captionOut .35s ease both; }
@@ -807,7 +807,7 @@
 </head>
 <body>
   <div class="app-loader" id="appLoader" aria-label="Sayfa yükleniyor">
-    <img class="loader-logo" src="./logo1.png" alt="Logo">
+    <img class="loader-logo" src="./logo1.gif" alt="Logo">
     <div class="loader-caption" id="loaderCaption"><span>Duhan Aslan</span></div>
   </div>
   <div class="shell">
