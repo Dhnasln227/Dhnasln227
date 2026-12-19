@@ -1579,6 +1579,12 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(208,199,255,.45)!
     }
 
     function toggleRoute(id, force) {
+      id = String(id || '');
+      if (!id || !records.some(r => String(r.id) === id)) {
+        console.warn('Rota ekleme: saha kimliği bulunamadı', id);
+        cloudIndicator('⚠ Saha rotaya eklenemedi', '#fda4af');
+        return;
+      }
       const next = typeof force === 'boolean' ? force : !routeSet.has(id);
       if (next) {
         if (visitedSet.has(id)) return;
@@ -1589,6 +1595,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(208,199,255,.45)!
       }
       saveAll();
       render();
+      if (cloudReady) pushCloudState();
     }
 
     function toggleVisited(id, force) {
@@ -1607,14 +1614,37 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(208,199,255,.45)!
       render();
     }
 
+    // Noktayı haritanın gerçek görünür alanına hizala: mobil alt panel açıksa
+    // panelin üzerinde kalan harita alanının ortası, panel kapalıysa ekran ortası.
+    function centerOnVisibleMap(latlng, zoom, animate = true) {
+      if (!map) return;
+      map.invalidateSize({ pan: false });
+      map.setView(latlng, zoom, { animate });
+      requestAnimationFrame(() => {
+        if (!map) return;
+        const size = map.getSize();
+        let targetY = size.y / 2;
+        if (window.innerWidth <= 900) {
+          const panel = $('sidebar');
+          if (panel && !panel.classList.contains('collapsed')) {
+            const mapRect = $('mapStage').getBoundingClientRect();
+            const panelRect = panel.getBoundingClientRect();
+            const visibleBottom = Math.max(0, Math.min(size.y, panelRect.top - mapRect.top));
+            if (visibleBottom > 80) targetY = visibleBottom / 2;
+          }
+        }
+        const deltaY = targetY - size.y / 2;
+        if (Math.abs(deltaY) > 2) map.panBy([0, deltaY], { animate, duration: 0.25 });
+      });
+    }
+
     function focusSite(id) {
       const r = records.find(x => x.id === id);
       if (!r || !map) return;
       if (window.innerWidth <= 900) {
         $('sidebar').classList.add('collapsed');
       }
-      map.invalidateSize();
-      map.setView([r.lat, r.lon], 16, { animate: true });
+      centerOnVisibleMap([r.lat, r.lon], 16, true);
       const m = markersMap.get(id);
       if (m) m.openPopup();
     }
@@ -1677,7 +1707,12 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(208,199,255,.45)!
 
       const bounds = L.latLngBounds(pts);
       const isMobile = window.innerWidth <= 900;
-      const bottomPad = isMobile ? Math.round(window.innerHeight * 0.45) : 45;
+      let bottomPad = 45;
+      if (isMobile && !$('sidebar').classList.contains('collapsed')) {
+        const mapRect = $('mapStage').getBoundingClientRect();
+        const panelRect = $('sidebar').getBoundingClientRect();
+        bottomPad = Math.max(45, Math.round(mapRect.bottom - panelRect.top + 24));
+      }
       map.fitBounds(bounds, {
         paddingTopLeft: [35, 65],
         paddingBottomRight: [35, bottomPad],
@@ -2006,7 +2041,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(208,199,255,.45)!
       if (gps && map) {
         if (window.innerWidth <= 900) $('sidebar').classList.add('collapsed');
         map.invalidateSize();
-        map.setView([gps.lat, gps.lon], 15, { animate: true });
+        centerOnVisibleMap([gps.lat, gps.lon], 15, true);
       }
     };
     $('fitBoundsBtn').onclick = () => {
