@@ -1,2226 +1,1130 @@
-<!doctype html>
-<html lang="tr">
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#17181c">\n  <meta name="description" content="Duka saha yönetimi, KMZ katmanları, GPS ve akıllı rota planlama.">
-  <title>Duka Zayıf Akım · Saha Navigasyon</title>
-  <link rel="icon" href="./logo1.png">
-  <link rel="apple-touch-icon" href="./logo1.png">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SahaNav Pro — Saha ve Rota Yönetim Sistemi</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
+    /* =========================================================
+       SAHANAV PRO — Modern arayüz tasarım sistemi
+       ========================================================= */
     :root {
-      --bg-void: #060911;
-      --bg-panel: rgba(11, 17, 30, 0.90);
-      --bg-card: rgba(18, 28, 48, 0.78);
-      --bg-card-hover: rgba(25, 39, 66, 0.92);
-      --border: rgba(148, 184, 232, 0.16);
-      --border-glow: rgba(56, 189, 248, 0.42);
-      --text-main: #f3f7fc;
-      --text-dim: #94a3b8;
-      --primary: #3b82f6;
-      --primary-bright: #60a5fa;
-      --cyan: #22d3ee;
-      --emerald: #10b981;
-      --emerald-light: #34d399;
-      --amber: #f59e0b;
-      --rose: #f43f5e;
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
+      color-scheme: dark;
+      --bg: #080d16;
+      --surface: #101827;
+      --surface-raised: #151f30;
+      --surface-hover: #1c2a3e;
+      --border: rgba(148, 163, 184, .14);
+      --border-strong: rgba(148, 163, 184, .25);
+      --text: #eef4ff;
+      --muted: #8fa2bb;
+      --accent: #58b8ff;
+      --accent-soft: rgba(88, 184, 255, .14);
+      --success: #39d6a0;
+      --warning: #ffbd59;
+      --danger: #ff647c;
+      --radius-sm: 10px;
+      --radius-md: 15px;
+      --radius-lg: 20px;
+      --shadow: 0 12px 35px rgba(0, 0, 0, .22);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #edf2f8;
+      --surface: #ffffff;
+      --surface-raised: #f6f8fc;
+      --surface-hover: #e9f0f8;
+      --border: rgba(15, 23, 42, .10);
+      --border-strong: rgba(15, 23, 42, .18);
+      --text: #172235;
+      --muted: #63748b;
+      --accent: #087fce;
+      --accent-soft: rgba(8, 127, 206, .10);
+      --success: #07885f;
+      --warning: #a86400;
+      --danger: #c82e4c;
+      --shadow: 0 12px 35px rgba(30, 50, 80, .10);
+    }
+
+
+    .report-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.68);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
+    .report-backdrop.open{display:flex}
+    .report-dialog{width:min(560px,100%);max-height:90dvh;overflow:auto;background:var(--surface);border:1px solid var(--border-strong);border-radius:24px;padding:20px;box-shadow:0 24px 80px #0008}
+    .report-dialog h2{margin:0 0 6px;font-size:20px}
+    .report-dialog .sub{color:var(--muted);margin:0 0 16px}
+    .report-checks{display:grid;gap:8px;margin:14px 0}
+    .report-check{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;background:var(--surface-raised);border:1px solid var(--border);border-radius:13px;cursor:pointer}
+    .report-check input{margin-top:3px;accent-color:var(--accent);width:18px;height:18px;flex:0 0 auto}
+    .report-dialog textarea{width:100%;min-height:88px;resize:vertical}
+    .report-preview{white-space:pre-wrap;background:var(--surface-raised);border:1px solid var(--border);border-radius:13px;padding:12px;margin:12px 0;color:var(--text);font-size:13px}
+    .report-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+    .report-actions button{min-height:44px}
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; }
+    body {
       margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background: var(--bg-void);
-      color: var(--text-main);
-      font: 14px/1.45 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Roboto, system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
-      overflow: hidden;
     }
-
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 184, 232, 0.24); border-radius: 999px; }
-
-    .shell {
-      position: relative;
-      width: 100vw;
-      height: 100dvh;
-      display: grid;
-      grid-template-columns: 420px 1fr;
-      overflow: hidden;
-    }
-
-    .sidebar {
-      position: relative;
-      z-index: 600;
-      height: 100dvh;
-      background: var(--bg-panel);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      box-shadow: 12px 0 40px rgba(0, 0, 0, 0.48);
-      min-width: 0;
-    }
-
-    .sb-header {
-      padding: 13px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex: none;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-    .brand-logo {
-      height: 35px;
-      width: auto;
-      max-width: 122px;
-      object-fit: contain;
-      flex: none;
-    }
-    .brand-info { min-width: 0; }
-    .brand-title {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 750;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-dim);
-      margin-top: 1px;
-    }
-
-    .gps-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 11px;
-      border-radius: 999px;
-      background: rgba(30, 58, 95, 0.68);
-      border: 1px solid var(--border-glow);
-      color: #e0f2fe;
-      font-size: 11.5px;
-      font-weight: 650;
-      cursor: pointer;
-      flex: none;
-      transition: all 0.18s ease;
-    }
-    .gps-btn:hover { background: rgba(37, 99, 235, 0.35); border-color: var(--primary-bright); }
-    .gps-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--amber);
-      box-shadow: 0 0 8px var(--amber);
-    }
-    .gps-btn.active .gps-dot {
-      background: var(--emerald-light);
-      box-shadow: 0 0 10px var(--emerald-light);
-      animation: gpsPulse 2s infinite;
-    }
-    .gps-btn.err .gps-dot { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
-    .gps-acc {
-      padding: 1px 5px;
-      border-radius: 5px;
-      background: rgba(16, 185, 129, 0.22);
-      color: #6ee7b7;
-      font-size: 10.5px;
-      font-weight: 700;
-    }
-    @keyframes gpsPulse {
-      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
-      70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
-    }
-
-    .stats-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      padding: 9px 16px;
-      background: rgba(7, 12, 22, 0.58);
-      border-bottom: 1px solid var(--border);
-      flex: none;
-    }
-    .stat-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+    button, input, select, textarea { font: inherit; }
+    button, select, input, textarea {
+      color: var(--text);
+      background: var(--surface-raised);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
-      padding: 6px 5px;
-      text-align: center;
-    }
-    .stat-val {
-      display: block;
-      font-size: 15.5px;
-      font-weight: 800;
-      line-height: 1.1;
-      color: #fff;
-    }
-    .stat-box.s-route .stat-val { color: var(--amber); }
-    .stat-box.s-done .stat-val { color: var(--emerald-light); }
-    .stat-lbl {
-      display: block;
-      font-size: 9.5px;
-      color: var(--text-dim);
-      margin-top: 2px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .nav-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      padding: 8px 16px;
-      border-bottom: 1px solid var(--border);
-      flex: none;
-    }
-    .nav-tab {
-      appearance: none;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-dim);
-      padding: 8px 6px;
-      border-radius: var(--radius-sm);
-      font: 650 12px/1.1 inherit;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      transition: all 0.16s ease;
-    }
-    .nav-tab:hover { color: #fff; background: rgba(255, 255, 255, 0.04); }
-    .nav-tab.active {
-      background: rgba(59, 130, 246, 0.2);
-      border-color: rgba(96, 165, 250, 0.42);
-      color: #fff;
-    }
-    .pill-cnt {
-      padding: 1px 6px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
-    }
-    .nav-tab.active .pill-cnt { background: var(--primary); }
-
-    .sb-content {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px 16px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .tab-pane { display: none; flex-direction: column; gap: 10px; }
-    .tab-pane.active { display: flex; }
-
-    .search-box {
-      position: relative;
-      display: flex;
-      gap: 6px;
-    }
-    .search-input {
-      flex: 1;
-      min-width: 0;
-      padding: 10px 12px 10px 34px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: rgba(7, 12, 22, 0.88);
-      color: #fff;
-      font-size: 13px;
+      padding: 10px 12px;
       outline: none;
+      transition: border-color .18s ease, background .18s ease, transform .12s ease;
     }
-    .search-input:focus { border-color: var(--primary-bright); }
-    .search-ico {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-dim);
-      font-size: 13px;
-      pointer-events: none;
-    }
-    .sort-toggle {
-      padding: 0 11px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-dim);
-      font-size: 12px;
-      font-weight: 650;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .sort-toggle.active {
-      border-color: var(--cyan);
-      color: var(--cyan);
-      background: rgba(34, 211, 238, 0.14);
-    }
-
-    .chips-scroll {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .chips-scroll::-webkit-scrollbar { display: none; }
-    .chip {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-dim);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font: 600 11.5px/1 inherit;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .chip.active {
-      background: rgba(59, 130, 246, 0.24);
-      border-color: var(--primary-bright);
-      color: #fff;
-    }
-
-    .site-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .site-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 11px 12px;
-      transition: all 0.16s ease;
-      cursor: pointer;
-    }
-    .site-card:hover {
-      background: var(--bg-card-hover);
-      border-color: rgba(96, 165, 250, 0.35);
-    }
-    .site-card.is-route {
-      border-color: rgba(245, 158, 11, 0.45);
-      background: rgba(245, 158, 11, 0.08);
-    }
-    .site-card.is-visited {
-      border-color: rgba(16, 185, 129, 0.42);
-      background: rgba(16, 185, 129, 0.08);
-    }
-    .sc-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .sc-title {
+    input::placeholder { color: var(--muted); opacity: .8; }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { background: var(--surface-hover); border-color: var(--accent); }
+    button:active { transform: scale(.985); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button.primary, label.primary {
+      background: var(--accent);
+      color: #041421;
+      border-color: transparent;
       font-weight: 700;
-      font-size: 13.5px;
-      color: #fff;
-      line-height: 1.3;
-      word-break: break-word;
     }
-    .sc-dist {
-      flex: none;
-      font-size: 11.5px;
-      font-weight: 750;
-      color: var(--cyan);
-      background: rgba(34, 211, 238, 0.12);
-      border: 1px solid rgba(34, 211, 238, 0.28);
-      padding: 2px 7px;
-      border-radius: 6px;
-    }
-    .sc-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-top: 5px;
-      font-size: 11px;
-      color: var(--text-dim);
-    }
-    .sc-badge {
-      padding: 2px 7px;
-      border-radius: 5px;
-      background: rgba(255, 255, 255, 0.07);
-      color: #cbd5e1;
-      font-weight: 600;
-    }
+    button.success { background: var(--success); color: #04251b; border-color: transparent; }
+    button.warn { background: var(--warning); color: #2b1a00; border-color: transparent; }
+    button.danger { background: rgba(255, 100, 124, .12); color: var(--danger); border-color: rgba(255, 100, 124, .28); }
 
-    /* Görünür ve Etkileşimli Not Kutusu */
-    .sc-note-box {
-      margin-top: 8px;
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-left: 3px solid var(--amber);
-      color: #fef3c7;
-      font-size: 12px;
-      line-height: 1.4;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
+    /* Açılış animasyonu */
+    #splash {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; background: #070b11; color: #dce8f8;
+      transition: opacity .4s ease, visibility .4s ease;
     }
-    .sc-note-text {
-      flex: 1;
-      word-break: break-word;
-      white-space: pre-wrap;
-    }
-    .sc-note-meta {
-      display: block;
-      font-size: 10px;
-      color: #fcd34d;
-      opacity: 0.85;
-      margin-top: 3px;
-    }
+    #splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    #splash img { width: 132px; height: 132px; object-fit: contain; }
+    #splash div { font-size: .9rem; color: #91a5bf; letter-spacing: .04em; }
 
-    .sc-actions {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 9px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    /* Üst uygulama başlığı */
+    header {
+      flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 14px;
+      padding: 13px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 18px rgba(0,0,0,.08);
+      z-index: 500;
     }
-    .mini-btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.82);
-      color: #e2e8f0;
-      padding: 6px 9px;
-      border-radius: 7px;
-      font: 600 11px/1 inherit;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: all 0.14s ease;
-    }
-    .mini-btn:hover { border-color: var(--primary-bright); color: #fff; }
-    .mini-btn.route-on {
-      background: rgba(245, 158, 11, 0.22);
-      border-color: rgba(245, 158, 11, 0.55);
-      color: #fcd34d;
-    }
-    .mini-btn.done-on {
-      background: rgba(16, 185, 129, 0.22);
-      border-color: rgba(16, 185, 129, 0.55);
-      color: #6ee7b7;
-    }
-    .mini-btn.note-on {
-      background: rgba(245, 158, 11, 0.24);
-      border-color: rgba(251, 191, 36, 0.65);
-      color: #fde68a;
-    }
-    .mini-btn.nav-go {
-      margin-left: auto;
-      background: rgba(59, 130, 246, 0.24);
-      border-color: rgba(96, 165, 250, 0.5);
-      color: #93c5fd;
-    }
-    .mini-btn.nav-go:hover { background: var(--primary); color: #fff; }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 190px; }
+    .brand-logo { width: 42px; height: 42px; object-fit: contain; border-radius: 12px; }
+    .brand-alt { width: 25px; height: 25px; object-fit: contain; opacity: .72; }
+    .brand h1 { margin: 0; font-size: 1.08rem; font-weight: 750; letter-spacing: -.025em; }
+    .brand small { display: block; margin-top: 2px; color: var(--muted); font-size: .75rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .toolbar label { display: inline-flex; align-items: center; }
 
-    /* Akıllı Rota Sekmesi */
-    .route-banner {
-      background: linear-gradient(135deg, rgba(30, 58, 138, 0.48), rgba(15, 23, 42, 0.88));
-      border: 1px solid var(--border-glow);
+    /* Gösterge kartları */
+    .stats {
+      flex: 0 0 auto;
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px; padding: 12px 20px;
+      background: var(--bg); border-bottom: 1px solid var(--border);
+    }
+    .stat {
+      min-width: 0; padding: 11px 14px;
+      background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 12px;
     }
-    .route-banner-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .route-kpi {
-      display: flex;
-      gap: 10px;
-      margin-top: 8px;
-      font-size: 12px;
-      color: #bae6fd;
-      font-weight: 600;
-    }
-    .route-cta-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
-      margin-top: 10px;
-    }
-    .btn-action {
-      appearance: none;
-      border: 1px solid var(--border-glow);
-      background: rgba(30, 58, 95, 0.78);
-      color: #fff;
-      padding: 9px 11px;
-      border-radius: var(--radius-sm);
-      font: 650 12px/1.1 inherit;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .btn-action.primary {
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      border-color: #93c5fd;
-    }
+    .stat span { display: block; color: var(--muted); font-size: .72rem; margin-bottom: 3px; }
+    .stat strong { display: block; color: var(--accent); font-size: 1.25rem; font-weight: 750; }
 
-    .stop-card {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 11px;
-      border-radius: var(--radius-md);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+    /* İçerik: sol çalışma paneli + harita */
+    main {
+      flex: 1; min-height: 0;
+      display: grid; grid-template-columns: minmax(340px, 410px) minmax(0, 1fr);
+      gap: 12px; padding: 12px;
     }
-    .stop-card.done {
-      border-color: rgba(16, 185, 129, 0.42);
-      background: rgba(16, 185, 129, 0.08);
+    aside {
+      min-height: 0; display: flex; flex-direction: column;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow);
     }
-    .stop-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      flex: none;
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 7px; gap: 4px; background: var(--surface);
+      border-bottom: 1px solid var(--border);
     }
-    .stop-card.done .stop-num { background: var(--emerald); }
-    .stop-body { flex: 1; min-width: 0; }
-    .stop-name {
-      font-weight: 700;
-      font-size: 13px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .tabs button {
+      padding: 10px 5px; border: 0; border-radius: 10px;
+      background: transparent; color: var(--muted); font-size: .82rem;
     }
-    .stop-card.done .stop-name { text-decoration: line-through; color: #6ee7b7; }
-    .stop-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .tabs button:hover { background: var(--surface-hover); }
+    .tabs button.active { color: var(--accent); background: var(--accent-soft); }
+    .panel { display: none; flex: 1; min-height: 0; overflow: auto; padding: 14px; gap: 10px; flex-direction: column; }
+    .panel.active { display: flex; }
+    .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field-item {
+      padding: 13px; border: 1px solid var(--border);
+      border-radius: var(--radius-md); background: var(--surface-raised);
+      cursor: pointer; transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    .field-item:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .field-item.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-soft); }
+    .field-item.visited { border-left: 3px solid var(--success); }
+    .field-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .field-top strong { font-size: .92rem; line-height: 1.35; }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+    .badge { font-size: .69rem; padding: 4px 8px; border-radius: 999px; background: rgba(148,163,184,.12); color: var(--muted); }
+    .badge.ok { background: rgba(57,214,160,.13); color: var(--success); }
+    .badge.route { background: var(--accent-soft); color: var(--accent); }
+    .badge.note { background: rgba(255,189,89,.13); color: var(--warning); }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+    .actions-row button { padding: 7px 9px; font-size: .75rem; }
+    #fieldsList, #routeList, #layersList { display: flex; flex-direction: column; gap: 9px; }
+    #map { width: 100%; height: 100%; min-height: 280px; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); }
 
-    /* KMZ & Kayıtlar */
-    .kmz-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 11px 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      cursor: pointer;
-    }
-    .kmz-card.active {
-      border-color: var(--primary-bright);
-      background: rgba(59, 130, 246, 0.2);
-    }
-    .kmz-info { min-width: 0; }
-    .kmz-name { font-weight: 700; font-size: 13px; color: #fff; }
-    .kmz-desc { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
-    .kmz-count {
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(34, 211, 238, 0.14);
-      color: var(--cyan);
-      border: 1px solid rgba(34, 211, 238, 0.28);
-      flex: none;
-    }
-
-    .progress-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-    }
-    .prog-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      margin-bottom: 7px;
-    }
-    .prog-track {
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-    .prog-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--cyan), var(--emerald-light));
-      transition: width 0.35s ease;
-    }
-
-    /* Sağ Harita Alanı */
-    .map-stage {
-      position: relative;
-      width: 100%;
-      height: 100dvh;
-      background: #070b14;
-    }
-    #map {
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-    }
-
-    /* Koyu Harita Modu İçin Kusursuz CSS Koyu Filtre (API Key Filigranı Olmadan!) */
-    .map-dark-tiles .leaflet-tile-pane {
-      filter: invert(100%) hue-rotate(180deg) brightness(93%) contrast(92%) saturate(85%);
-    }
-
-    .map-floating-bar {
-      position: absolute;
-      top: 58px;
-      right: 14px;
-      z-index: 550;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 7px;
-      max-width: calc(100% - 70px);
-    }
-    .float-btn {
-      appearance: none;
-      border: 1px solid rgba(148, 184, 232, 0.3);
-      background: rgba(11, 17, 30, 0.9);
-      backdrop-filter: blur(12px);
-      color: #f1f5f9;
-      padding: 8px 12px;
-      border-radius: 10px;
-      font: 650 12px/1 inherit;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .float-btn.active {
-      background: rgba(37, 99, 235, 0.9);
-      border-color: #93c5fd;
-      color: #fff;
-    }
-
-    .map-bottom-hud {
-      position: absolute;
-      bottom: 16px;
-      left: 16px;
-      right: 16px;
-      z-index: 550;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      pointer-events: none;
-    }
-    .hud-pill {
-      pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 13px;
-      border-radius: 12px;
-      background: rgba(11, 17, 30, 0.9);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      font-size: 11.5px;
-      color: #cbd5e1;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    }
-    .leg-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      display: inline-block;
-      border: 1.5px solid #fff;
-      margin-right: 4px;
-    }
-
-    .leaflet-control-attribution {
-      background: rgba(11, 17, 30, 0.78) !important;
-      color: #64748b !important;
-      font-size: 10px !important;
-      border-top-left-radius: 8px;
-    }
-    .leaflet-control-attribution a { color: #94a3b8 !important; }
-    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
-      background: #0e1628 !important;
-      color: #f8fafc !important;
-      border: 1px solid var(--border-glow);
-      border-radius: 14px !important;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65) !important;
-    }
-    .leaflet-popup-close-button { color: #94a3b8 !important; font-size: 18px !important; }
-
-    .user-gps-marker {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #3b82f6;
-      border: 3px solid #ffffff;
-      box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.35), 0 4px 12px rgba(0, 0, 0, 0.6);
-    }
-
-    /* Saha Notu Ekleme / Düzenleme Modalı */
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 2500;
-      background: rgba(4, 7, 15, 0.84);
-      backdrop-filter: blur(10px);
+    /* Bildirim */
+    .toast {
+      position: fixed; right: 18px; bottom: 18px; z-index: 10000;
+      max-width: min(440px, calc(100vw - 36px));
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--accent); box-shadow: var(--shadow);
+      padding: 13px 16px; border-radius: 14px; font-size: .88rem;
       display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
     }
-    .modal-bg.open { display: flex; }
-    .modal-box {
-      width: 100%;
-      max-width: 450px;
-      background: #0e172a;
-      border: 1px solid var(--border-glow);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-    }
-    .quick-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .q-tag {
-      appearance: none;
-      border: 1px solid rgba(148, 184, 232, 0.25);
-      background: rgba(30, 41, 59, 0.8);
-      color: #cbd5e1;
-      padding: 5px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .q-tag:hover { border-color: var(--amber); color: #fde68a; }
-    .modal-textarea {
-      width: 100%;
-      min-height: 115px;
-      margin-top: 10px;
-      padding: 11px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: #060a14;
-      color: #fff;
-      font: 13.5px/1.5 inherit;
-      resize: vertical;
-      outline: none;
-    }
-    .modal-textarea:focus { border-color: var(--primary-bright); }
+    .toast.show { display: block; }
 
-    .mobile-sheet-toggle { display: none; touch-action: none; }
-
-    /* Açılış ekranı */
-    .app-loader { position:fixed; inset:0; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:28px; background:#000000; background-color:#000000; background-image:none; opacity:1; visibility:visible; transition:opacity .55s ease,visibility .55s ease; }
-    .app-loader.is-hidden { opacity:0; visibility:hidden; pointer-events:none; }
-    .loader-logo { width:min(58vw,260px); max-height:180px; object-fit:contain; filter:none; animation:logoReveal 1s cubic-bezier(.2,.8,.2,1) both; }
-    .loader-caption { position:absolute; bottom:max(42px,env(safe-area-inset-bottom)); min-height:28px; color:#dbeafe; font-size:13px; font-weight:500; letter-spacing:.32em; text-transform:uppercase; text-align:center; text-shadow:0 0 22px rgba(96,165,250,.35); }
-    .loader-caption span { display:inline-block; animation:captionIn .65s ease both; }
-    .loader-caption.changing span { animation:captionOut .35s ease both; }
-    @keyframes logoReveal { from { opacity:0; transform:translateY(12px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
-    @keyframes captionIn { from { opacity:0; transform:translateY(9px); filter:blur(5px); } to { opacity:1; transform:translateY(0); filter:blur(0); } }
-    @keyframes captionOut { to { opacity:0; transform:translateY(-7px); filter:blur(4px); } }
-    @media (prefers-reduced-motion:reduce) { .app-loader *, .loader-caption span { animation-duration:.01ms !important; } }
-
-    @media (max-width: 900px) {
-      .shell {
-        grid-template-columns: 1fr;
-        grid-template-rows: 1fr;
-      }
-      .map-stage {
-        position: fixed;
-        inset: 0;
-        height: 100dvh;
-      }
-      .sidebar {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 75dvh;
-        border-right: none;
-        border-top: 1px solid var(--border-glow);
-        border-radius: 22px 22px 0 0;
-        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-      .sidebar.collapsed {
-        transform: translateY(calc(100% - 118px));
-      }
-      .mobile-sheet-toggle {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 8px 0 3px;
-        cursor: pointer;
-      }
-      .sheet-handle {
-        width: 42px;
-        height: 4px;
-        border-radius: 999px;
-        background: rgba(148, 184, 232, 0.4);
-      }
-      .map-bottom-hud {
-        bottom: 130px;
-        flex-direction: column;
-        align-items: flex-start;
-      }
-      .map-floating-bar {
-        top: max(58px, calc(env(safe-area-inset-top) + 48px));
-        right: 10px;
-        max-width: calc(100% - 20px);
-        gap: 6px;
-      }
-      .float-btn { padding: 8px 10px; font-size: 11px; }
+    /* Tablet ve telefon */
+    @media (max-width: 1100px) {
+      header { padding: 12px 14px; }
+      .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 10px 14px; }
+      main { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); padding: 10px; gap: 10px; }
     }
-
-    .cloud-auth-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:#050608;color:#f8fafc;font-family:inherit}
-    .cloud-auth-card{width:min(100%,390px);padding:28px;border:1px solid rgba(255,255,255,.12);border-radius:22px;background:#101318;box-shadow:0 24px 80px rgba(0,0,0,.55)}
-    .cloud-auth-card h2{margin:0 0 8px;font-size:21px}.cloud-auth-card p{margin:0 0 22px;color:#94a3b8;font-size:13px;line-height:1.6}
-    .cloud-auth-card input{box-sizing:border-box;width:100%;padding:14px 15px;border:1px solid #303846;border-radius:12px;background:#090c10;color:#fff;font:inherit;outline:none}
-    .cloud-auth-card button{width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:#10b981;color:#03130d;font-weight:800;font:inherit;cursor:pointer}
-    .cloud-auth-error{min-height:18px;margin-top:12px;color:#fda4af;font-size:12px;line-height:1.5}.cloud-sync-indicator{position:fixed;z-index:9998;right:12px;top:12px;padding:6px 10px;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:rgba(8,12,16,.82);color:#a7f3d0;font-size:10px;backdrop-filter:blur(12px);pointer-events:none}
-  
-/* ───────── Material You / Material 3 Expressive refresh ───────── */
-:root{
- --bg-void:#101114;--bg-panel:#17181c;--bg-card:#202127;--bg-card-hover:#292b32;
- --border:rgba(225,226,238,.10);--border-glow:rgba(190,190,255,.35);
- --text-main:#f1f0f7;--text-dim:#aaa9b5;--primary:#bfc3ff;--primary-bright:#d5d7ff;
- --cyan:#a9d0ff;--emerald:#a8d5b8;--emerald-light:#b8e6c8;--amber:#f3c77a;--rose:#ffb4ab;
- --radius-lg:28px;--radius-md:20px;--radius-sm:14px;
-}
-html,body{background:var(--bg-void);font-family:Roboto,"Google Sans",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.005em}
-button,input,textarea{font-family:inherit}
-.shell{grid-template-columns:minmax(350px,420px) 1fr;background:#101114}
-.sidebar{background:rgba(24,25,30,.97);border-right:1px solid rgba(255,255,255,.07);box-shadow:8px 0 32px rgba(0,0,0,.24);backdrop-filter:blur(24px)}
-.sb-header{padding:18px 20px;border-bottom-color:var(--border)}
-.brand-logo{height:42px;max-width:128px}
-.brand-title{font-size:17px;font-weight:700;letter-spacing:-.025em}
-.brand-sub{font-size:11px;letter-spacing:.02em}
-.gps-btn{background:#30313a;border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:10px 14px;color:#f2f0fa;font-size:12px}
-.gps-btn:hover{background:#3b3c48;border-color:var(--primary)}
-.stats-strip{padding:12px 18px;background:#191a20;gap:8px}
-.stat-box{border:0;border-radius:17px;background:#25262d;padding:10px 6px}
-.stat-val{font-size:19px;color:#e9e7f2}
-.stat-box.s-route .stat-val{color:#f3c77a}.stat-box.s-done .stat-val{color:#b8e6c8}
-.stat-lbl{font-size:10px;letter-spacing:.06em}
-.nav-tabs{padding:10px 16px;background:#17181c;border-bottom-color:var(--border);gap:5px}
-.nav-tab{border-radius:999px;padding:11px 7px;font-size:12px;min-height:42px}
-.nav-tab.active{background:#d5d7ff;color:#26263b;border-color:transparent;font-weight:750}
-.nav-tab.active .pill-cnt{background:#53558a;color:white}
-.pill-cnt{background:#30313a;color:#dedde8}
-.sb-content{padding:16px 18px 26px;gap:14px}
-.search-input{background:#25262d;border:1px solid transparent;border-radius:999px;padding:13px 15px 13px 40px;color:#f5f3fb;font-size:13px}
-.search-input:focus{border-color:#bfc3ff;box-shadow:0 0 0 3px rgba(191,195,255,.12)}
-.search-ico{left:15px}
-.sort-toggle{border-radius:999px;background:#25262d;border-color:transparent;padding:0 13px}
-.sort-toggle.active{background:#d5d7ff;color:#27273a;border-color:transparent}
-.chips-scroll{gap:8px}
-.chip{background:#25262d;border-color:transparent;color:#c7c5d2;border-radius:999px;padding:8px 13px;font-size:11.5px}
-.chip.active{background:#d5d7ff;color:#27273a;border-color:transparent}
-.site-list{gap:10px}
-.site-card{background:#202127;border:1px solid rgba(255,255,255,.055);border-radius:20px;padding:15px;box-shadow:0 2px 7px rgba(0,0,0,.08)}
-.site-card:hover{background:#292b32;border-color:rgba(191,195,255,.22);transform:translateY(-1px)}
-.site-card.is-route{background:rgba(243,199,122,.09);border-color:rgba(243,199,122,.32)}
-.site-card.is-visited{background:rgba(168,213,184,.09);border-color:rgba(168,213,184,.28)}
-.sc-title{font-size:14px;font-weight:700}
-.sc-dist{background:rgba(169,208,255,.12);border-color:rgba(169,208,255,.2);color:#b8d8ff;border-radius:999px;padding:4px 9px}
-.sc-meta{font-size:11.5px;gap:7px}
-.sc-badge{border-radius:999px;background:#30313a;padding:4px 9px}
-.sc-note-box{border-radius:14px;background:rgba(243,199,122,.1);border-color:rgba(243,199,122,.2);border-left:3px solid #f3c77a;color:#f5dfb7;padding:10px 12px}
-.sc-actions{border-top-color:rgba(255,255,255,.07);gap:7px}
-.mini-btn{border:0;background:#30313a;color:#e7e5ef;border-radius:999px;padding:9px 12px;font-size:11.5px}
-.mini-btn:hover{background:#3a3b46;border-color:transparent;color:#fff}
-.mini-btn.route-on{background:#5b4829;color:#f3d08d}
-.mini-btn.done-on{background:#2c4938;color:#b8e6c8}
-.mini-btn.note-on{background:#5b4829;color:#f3d08d}
-.mini-btn.nav-go{background:#d5d7ff;color:#27273a;border-color:transparent}
-.route-banner{background:#252630;border:1px solid rgba(191,195,255,.12);border-radius:22px;padding:16px}
-.route-kpi{color:#c9c9e7;font-size:12px;line-height:1.55}
-.route-cta-row{gap:9px}
-.btn-action{border:0;background:#30313a;color:#f1f0f7;border-radius:999px;padding:12px 15px;font-size:12px;min-height:44px}
-.btn-action.primary{background:#d5d7ff;color:#26263b;border:0}
-.stop-card,.kmz-card,.progress-card{background:#202127;border:1px solid rgba(255,255,255,.06);border-radius:19px;padding:14px}
-.stop-num{background:#bfc3ff;color:#292a42;width:29px;height:29px;font-size:12px}
-.stop-card.done .stop-num{background:#a8d5b8;color:#23382b}
-.kmz-card.active{background:#303149;border-color:#bfc3ff}
-.kmz-count{background:#303149;color:#c6c8ff;border-color:transparent;border-radius:999px}
-.prog-track{height:10px;background:#30313a}
-.prog-fill{background:#b8e6c8;border-radius:999px}
-.map-stage{background:#111217}
-.map-floating-bar{top:18px;right:18px;gap:8px}
-.float-btn{background:rgba(28,29,35,.92);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:11px 15px;font-size:12px;box-shadow:0 5px 18px rgba(0,0,0,.22)}
-.float-btn.active{background:#d5d7ff;border-color:transparent;color:#292a42}
-.map-bottom-hud{bottom:18px;left:18px;right:18px}
-.hud-pill{background:rgba(28,29,35,.94);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:11px 15px;box-shadow:0 5px 18px rgba(0,0,0,.22);font-size:11.5px}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#252630!important;color:#f1f0f7!important;border-color:rgba(191,195,255,.22)!important;border-radius:18px!important}
-.modal-bg{backdrop-filter:blur(12px);background:rgba(5,5,8,.66)}
-.modal-box,.cloud-auth-card{background:#202127;border:1px solid rgba(255,255,255,.08);border-radius:28px;box-shadow:0 24px 80px rgba(0,0,0,.45)}
-.modal-textarea,.cloud-auth-card input{background:#30313a;border:1px solid transparent;border-radius:18px;color:#f1f0f7;padding:14px}
-.modal-textarea:focus,.cloud-auth-card input:focus{outline:none;border-color:#bfc3ff}
-.q-tag{border:0;background:#30313a;border-radius:999px;color:#d8d6e2;padding:9px 12px}
-.app-loader{background:#101114}
-.loader-caption{color:#d5d7ff}
-.cloud-auth-overlay{background:#101114}
-.cloud-auth-card{padding:28px}
-.cloud-auth-card button{background:#d5d7ff;color:#26263b;border:0;border-radius:999px;padding:14px;font-weight:750}
-.cloud-sync-indicator{background:#252630!important;border-radius:999px;padding:9px 14px;box-shadow:0 6px 20px #0003}
-button{transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
-button:focus-visible{outline:2px solid #d5d7ff;outline-offset:2px}
-@media(max-width:900px){
- .shell{grid-template-columns:1fr}
- .sidebar{border-right:0;border-top:1px solid rgba(255,255,255,.09);border-radius:26px 26px 0 0;background:rgba(24,25,30,.98);box-shadow:0 -10px 40px rgba(0,0,0,.25)}
- .sb-header{padding:13px 18px}
- .stats-strip{padding:10px 16px}
- .nav-tabs{padding:9px 14px}
- .sb-content{padding:13px 16px 24px}
- .map-floating-bar{top:14px;right:12px;max-width:calc(100% - 24px)}
- .float-btn{padding:10px 13px}
- .map-bottom-hud{left:10px;right:10px;bottom:10px;flex-wrap:wrap}
- .hud-pill{border-radius:18px;max-width:100%;flex-wrap:wrap}
-}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-
-  
-/* ── Material 3 Expressive refinement · Duka 2026 ── */
-:root{
-  --bg-void:#101114!important;
-  --bg-panel:#191a1f!important;
-  --bg-card:#222329!important;
-  --bg-card-hover:#2b2c33!important;
-  --border:rgba(220,220,245,.09)!important;
-  --border-glow:rgba(196,181,253,.26)!important;
-  --text-main:#f4f1fa!important;
-  --text-dim:#aaa7b4!important;
-  --primary:#c8bfff!important;
-  --primary-bright:#ded6ff!important;
-  --cyan:#a8c7fa!important;
-  --emerald:#b6e5cb!important;
-  --emerald-light:#d0f1df!important;
-  --radius-xl:28px;
-}
-html,body{background:var(--bg-void)!important;color:var(--text-main);font-family:Inter,"Roboto",system-ui,-apple-system,sans-serif;letter-spacing:-.012em}
-button,input,select,textarea{font:inherit}
-button{transition:background .18s ease,transform .18s ease,border-color .18s ease; -webkit-tap-highlight-color:transparent}
-button:active,.mini-btn:active,.nav-tab:active{transform:scale(.975)}
-.shell{background:var(--bg-void)!important;gap:0!important}
-.sidebar{background:var(--bg-panel)!important;border:1px solid var(--border)!important;border-radius:30px 30px 0 0!important;box-shadow:0 -18px 50px rgba(0,0,0,.28)!important;backdrop-filter:blur(24px)}
-.sb-header{padding:20px 20px 16px!important;background:linear-gradient(145deg,#24252c,#191a1f)!important;border-bottom:1px solid var(--border)!important}
-.brand{gap:14px!important}
-.brand-logo{width:54px!important;height:54px!important;object-fit:contain!important;border-radius:16px!important}
-.brand-title{font-size:20px!important;font-weight:750!important;letter-spacing:-.04em!important}
-.brand-sub{font-size:12px!important;color:var(--text-dim)!important}
-.gps-btn{background:#33313d!important;border:1px solid rgba(205,194,255,.15)!important;border-radius:100px!important;padding:12px 16px!important;font-weight:650!important}
-.gps-btn:hover{background:#403b50!important}
-.stats-strip{gap:8px!important;padding:12px 16px!important;background:#191a1f!important}
-.stat-box{background:#24252c!important;border:1px solid rgba(255,255,255,.035)!important;border-radius:20px!important;padding:13px 8px!important;box-shadow:none!important}
-.stat-val{font-size:22px!important;font-weight:760!important}
-.stat-lbl{font-size:10px!important;letter-spacing:.09em!important;text-transform:uppercase!important;color:var(--text-dim)!important}
-.nav-tabs{gap:6px!important;padding:10px 12px!important;background:#191a1f!important;border-bottom:1px solid var(--border)!important}
-.nav-tab{border:1px solid transparent!important;border-radius:100px!important;padding:12px 14px!important;color:#b5b2bf!important;background:transparent!important;font-weight:600!important}
-.nav-tab.active{background:#d0c7ff!important;color:#292536!important;border-color:transparent!important;box-shadow:0 2px 12px rgba(200,191,255,.12)!important}
-.pill-cnt{background:rgba(30,29,40,.12)!important;color:inherit!important}
-.sb-content{padding:16px!important}
-.search-box{background:#25262d!important;border:1px solid rgba(255,255,255,.055)!important;border-radius:100px!important;padding:4px 8px 4px 14px!important}
-.search-input{color:var(--text-main)!important}
-.sort-toggle{border-radius:100px!important;background:#292a31!important;border:1px solid var(--border)!important}
-.chips-scroll{gap:8px!important;padding:8px 0 12px!important}
-.chip{background:#25262d!important;border:1px solid rgba(255,255,255,.045)!important;border-radius:100px!important;padding:10px 14px!important;color:#c4c1cc!important;font-size:12px!important;font-weight:600!important}
-.chip.active{background:#d0c7ff!important;color:#292536!important;border-color:transparent!important}
-.site-list{gap:12px!important}
-.site-card{background:#222329!important;border:1px solid rgba(255,255,255,.075)!important;border-radius:24px!important;padding:18px!important;box-shadow:0 5px 18px rgba(0,0,0,.10)!important}
-.site-card:hover{background:#282930!important;border-color:rgba(205,194,255,.22)!important}
-.sc-title{font-size:18px!important;font-weight:760!important;letter-spacing:-.025em!important}
-.sc-meta,.sc-dist{color:#aaa7b4!important}
-.sc-badge{border-radius:100px!important}
-.sc-note-box{background:#333139!important;border:1px solid rgba(255,255,255,.06)!important;border-left:3px solid #d0b87b!important;border-radius:18px!important;padding:14px!important}
-.sc-note-text{line-height:1.5!important;color:#e5d9c2!important}
-.sc-note-meta{color:#d0b87b!important}
-.sc-actions{gap:8px!important;padding-top:12px!important}
-.mini-btn{border-radius:100px!important;padding:11px 14px!important;font-weight:650!important;border:1px solid rgba(255,255,255,.06)!important}
-.nav-go{background:#d0c7ff!important;color:#292536!important;border-radius:100px!important;font-weight:750!important}
-.route-banner,.stop-card,.kmz-card,.progress-card{background:#222329!important;border:1px solid var(--border)!important;border-radius:24px!important;box-shadow:none!important}
-.map-stage{background:#141519!important}
-.map-floating-bar{border-radius:100px!important;background:rgba(25,26,31,.88)!important;border:1px solid rgba(255,255,255,.10)!important;box-shadow:0 8px 28px rgba(0,0,0,.25)!important;backdrop-filter:blur(18px)!important}
-.leaflet-control-zoom a{background:#25262d!important;color:#f4f1fa!important;border:1px solid var(--border)!important}
-.leaflet-control-attribution{background:rgba(16,17,20,.7)!important;color:#aaa7b4!important}
-input:focus,textarea:focus,select:focus{outline:2px solid rgba(208,199,255,.45)!important;outline-offset:1px}
-@media(max-width:600px){
- .sidebar{border-radius:28px 28px 0 0!important}
- .sb-header{padding:16px 16px 13px!important}
- .brand-logo{width:48px!important;height:48px!important}
- .brand-title{font-size:18px!important}
- .gps-btn{padding:10px 13px!important;font-size:12px!important}
- .stats-strip{padding:10px 12px!important;gap:7px!important}
- .stat-box{border-radius:18px!important;padding:12px 5px!important}
- .stat-val{font-size:20px!important}
- .nav-tab{padding:11px 12px!important;font-size:12px!important}
- .sb-content{padding:12px!important}
- .site-card{padding:16px!important;border-radius:22px!important}
- .sc-actions{display:flex!important;flex-wrap:wrap!important}
- .mini-btn{font-size:12px!important}
-}
-</style>
+    @media (max-width: 760px) {
+      body { height: 100dvh; overflow: auto; }
+      header { align-items: flex-start; }
+      .brand { flex: 1; }
+      .toolbar { width: 100%; }
+      .toolbar button, .toolbar label { flex: 1 1 auto; justify-content: center; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .stat { padding: 9px 11px; }
+      .stat strong { font-size: 1.1rem; }
+      main { display: flex; flex-direction: column; min-height: auto; }
+      aside { min-height: 430px; max-height: 58dvh; }
+      .panel { padding: 11px; }
+      #map { height: 52dvh; min-height: 320px; }
+      .tabs button { font-size: .75rem; }
+    }
+    @media (max-width: 420px) {
+      .brand h1 { font-size: 1rem; }
+      .brand-logo { width: 36px; height: 36px; }
+      .toolbar button, .toolbar label { font-size: .78rem; padding: 9px; }
+      .filters { grid-template-columns: 1fr; }
+      .field-item { padding: 11px; }
+    }
+  </style>
 </head>
 <body>
-  <div class="cloud-auth-overlay" id="cloudAuthOverlay">
-    <form class="cloud-auth-card" id="cloudLoginForm">
-      <div style="font-size:11px;letter-spacing:2px;color:#34d399;font-weight:800;margin-bottom:12px">DUKA • ONLINE SİSTEM</div>
-      <h2>Ortak ekip girişi</h2>
-      <p>Devam etmek için ekip tarafından kullanılan ortak şifreyi girin. Veriler tüm cihazlarda ortak olarak saklanır.</p>
-      <input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Ortak şifre" required>
-      <button id="cloudLoginButton" type="submit">Güvenli giriş yap</button>
-      <div class="cloud-auth-error" id="cloudAuthError"></div>
-    </form>
+  <!-- Açılış Ekranı: logo1.gif animasyonu korunur -->
+  <div id="splash" aria-label="Açılış ekranı">
+    <img id="splashLogo" src="logo1.gif" alt="Açılış animasyonlu logosu" />
+    <div>SahaNav Pro hazırlanıyor...</div>
   </div>
-  <div class="cloud-sync-indicator" id="cloudSyncIndicator" style="display:none">☁ Bağlanıyor</div>
-  <div class="app-loader" id="appLoader" aria-label="Sayfa yükleniyor">
-    <img class="loader-logo" src="./logo1.gif" alt="Logo">
-    <div class="loader-caption" id="loaderCaption"><span>Duhan Aslan</span></div>
-  </div>
-  <div class="shell">
-    <!-- SOL KOMUTA MERKEZİ -->
-    <aside class="sidebar" id="sidebar">
-      <div class="mobile-sheet-toggle" id="sheetToggle" title="Paneli büyüt / küçült">
-        <span class="sheet-handle"></span>
-      </div>
 
-      <div class="sb-header">
-        <div class="brand">
-          <img class="brand-logo" src="./logo.png" alt="Duka Zayıf Akım" onerror="this.style.display='none'">
-          <div class="brand-info">
-            <h1 class="brand-title">Navigasyon Paneli</h1>
-            <div class="brand-sub">Developed by Duhan Aslan</div>
-          </div>
-        </div>
-        <button type="button" class="gps-btn" id="gpsBtn" title="Canlı GPS başlat / güncelle">
-          <span class="gps-dot"></span>
-          <span id="gpsLabel">GPS Başlat</span>
-          <span class="gps-acc" id="gpsAcc" style="display:none">±0m</span>
-        </button>
+  <header>
+    <div class="brand">
+      <!-- Marka logosu: logo.png; alternatif görsel: logo1.png -->
+      <img id="brandLogo" class="brand-logo" src="logo.png" alt="Marka logosu" />
+      <div>
+        <h1>SahaNav Pro</h1>
+        <small id="gpsStatus">GPS: Bekleniyor</small>
       </div>
+      <img id="altLogo" class="brand-alt" src="logo1.png" alt="Alternatif logo" title="logo1.png" />
+    </div>
 
-      <!-- KPI Özeti -->
-      <div class="stats-strip">
-        <div class="stat-box"><span class="stat-val" id="kpiFiles">0</span><span class="stat-lbl">KMZ</span></div>
-        <div class="stat-box"><span class="stat-val" id="kpiTotal">0</span><span class="stat-lbl">Saha</span></div>
-        <div class="stat-box s-route"><span class="stat-val" id="kpiRoute">0</span><span class="stat-lbl">Rota</span></div>
-        <div class="stat-box s-done"><span class="stat-val" id="kpiDone">0</span><span class="stat-lbl">Gidildi</span></div>
-      </div>
+    <div class="toolbar">
+      <label class="primary" style="padding:7px 10px;border-radius:8px;cursor:pointer;font-size:0.85rem;">
+        KMZ / KML Yükle
+        <input id="kmzInput" type="file" accept=".kmz,.kml" multiple hidden />
+      </label>
+      <button id="gpsBtn">GPS Başlat</button>
+      <button id="themeBtn">Koyu Harita</button>
+      <button id="exportBtn">Yedek Al</button>
+      <label style="padding:7px 10px;border-radius:8px;cursor:pointer;background:var(--surface-2);border:1px solid var(--border);font-size:0.85rem;">
+        Geri Yükle
+        <input id="importInput" type="file" accept=".json" hidden />
+      </label>
+    </div>
+  </header>
 
-      <!-- 3 Ana Sekme -->
-      <nav class="nav-tabs">
-        <button type="button" class="nav-tab active" data-tab="sites">📍 Sahalar <span class="pill-cnt" id="tabSitesCnt">0</span></button>
-        <button type="button" class="nav-tab" data-tab="route">🧭 Rota <span class="pill-cnt" id="tabRouteCnt">0</span></button>
-        <button type="button" class="nav-tab" data-tab="files">📁 KMZ & Kayıt</button>
+  <section class="stats" aria-label="Uygulama istatistikleri">
+    <div class="stat"><span>KMZ/KML Dosya</span><strong id="stLayers">0</strong></div>
+    <div class="stat"><span>Toplam Saha</span><strong id="stTotal">0</strong></div>
+    <div class="stat"><span>Rotadaki Saha</span><strong id="stRoute">0</strong></div>
+    <div class="stat"><span>Ziyaret Edilen</span><strong id="stVisited">0</strong></div>
+    <div class="stat"><span>Notlu Saha</span><strong id="stNotes">0</strong></div>
+    <div class="stat"><span>İlerleme</span><strong id="stProgress">%0</strong></div>
+  </section>
+
+  <main>
+    <aside>
+      <nav class="tabs" role="tablist">
+        <button class="active" data-tab="fields">Sahalar</button>
+        <button data-tab="route">Rota</button>
+        <button data-tab="layers">Katmanlar</button>
+        <button data-tab="cloud">Ekip/Bulut</button>
       </nav>
 
-      <div class="sb-content">
-        <!-- SEKME 1: SAHALAR -->
-        <div class="tab-pane active" id="pane-sites">
-          <div class="search-box">
-            <span class="search-ico">🔍</span>
-            <input type="search" class="search-input" id="searchInput" placeholder="Saha adı, koordinat veya not ara...">
-            <button type="button" class="sort-toggle" id="sortDistBtn" title="GPS mesafesine göre sırala">⇅ Mesafe</button>
-          </div>
-
-          <div class="chips-scroll" id="filterChips">
-            <button type="button" class="chip active" data-filter="ALL">Tümü</button>
-            <button type="button" class="chip" data-filter="UNVISITED">⏳ Bekleyen</button>
-            <button type="button" class="chip" data-filter="VISITED">✅ Gidildi</button>
-            <button type="button" class="chip" data-filter="ROUTE">📌 Rotada</button>
-            <button type="button" class="chip" data-filter="NOTED">📝 Notlu (<span id="notedCntBadge">0</span>)</button>
-          </div>
-
-          <div class="chips-scroll" id="categoryChips" style="margin-top:8px">
-            <button type="button" class="chip active" data-category="ALL">Tüm Gruplar</button>
-            <button type="button" class="chip" data-category="TEAM1">1. Ekip · Tuncay - Duhan</button>
-            <button type="button" class="chip" data-category="TEAM2">2. Ekip · Samet - Mustafa</button>
-            <button type="button" class="chip" data-category="PTS">PTS Noktaları</button>
-          </div>
-
-          <div class="site-list" id="siteList"></div>
+      <!-- 1. SAHA LİSTESİ, ARAMA, FİLTRE & NOTLAR -->
+      <section id="tab-fields" class="panel active">
+        <input id="searchInput" type="search" placeholder="Saha adı, dosya, açıklama, koordinat veya not ara..." />
+        <div class="filters">
+          <select id="statusFilter">
+            <option value="all">Durum: Tüm sahalar</option>
+            <option value="pending">Bekleyen sahalar</option>
+            <option value="visited">Ziyaret edilmiş sahalar</option>
+            <option value="route">Rotaya eklenmiş sahalar</option>
+            <option value="notes">Not bulunan sahalar</option>
+          </select>
+          <select id="categoryFilter">
+            <option value="all">Kategori: Tümü</option>
+            <option value="1. Ekip">1. Ekip</option>
+            <option value="2. Ekip">2. Ekip</option>
+            <option value="PTS noktaları">PTS noktaları</option>
+            <option value="Diğer">Diğer</option>
+          </select>
         </div>
-
-        <!-- SEKME 2: AKILLI ROTA -->
-        <div class="tab-pane" id="pane-route">
-          <div class="route-banner">
-            <div class="route-banner-top">
-              <strong style="font-size:13.5px">Akıllı Rota Planlayıcı</strong>
-              <button type="button" class="mini-btn" id="clearRouteBtn" style="display:none;color:#fda4af">Temizle</button>
-            </div>
-            <div class="route-kpi" id="routeSummaryText">Rotaya eklenen sahalar burada sıralanır.</div>
-            <div class="route-cta-row">
-              <button type="button" class="btn-action" id="optimizeBtn">✨ En Kısa Sırala</button>
-              <button type="button" class="btn-action primary" id="startNavBtn">🚀 Navigasyonu Aç</button>
-            </div>
-          </div>
-
-          <div class="site-list" id="routeList"></div>
+        <div style="display:flex;gap:6px;">
+          <select id="sortSelect" style="flex:1;">
+            <option value="name">Sırala: Ad</option>
+            <option value="distance">Sırala: Mesafe (En yakın)</option>
+          </select>
+          <button id="demoLoadBtn" title="Test için örnek KMZ/KML noktası ekle">Örnek Veri</button>
         </div>
+        <div id="fieldsList"></div>
+      </section>
 
-        <!-- SEKME 3: KMZ DOSYALARI & KALICI KAYITLAR -->
-        <div class="tab-pane" id="pane-files">
-          <div class="progress-card">
-            <div class="prog-head">
-              <span style="color:var(--text-dim)">Genel Saha İlerlemesi</span>
-              <strong style="color:var(--emerald-light)" id="progressLabel">%0 (0/0)</strong>
-            </div>
-            <div class="prog-track"><div class="prog-fill" id="progressBar"></div></div>
-          </div>
-
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
-            <strong style="font-size:12.5px;color:var(--text-dim)">YÜKLÜ KMZ / KML KATMANLARI</strong>
-            <button type="button" class="mini-btn" id="showAllFilesBtn">Tümünü Göster</button>
-          </div>
-
-          <div class="site-list" id="kmzList"></div>
-
-          <input type="file" id="kmzUploadInput" accept=".kmz,.kml" multiple hidden>
-          <button type="button" class="btn-action" id="kmzUploadBtn" style="width:100%">+ Cihazdan Yeni KMZ / KML Ekle</button>
-
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
-            <button type="button" class="btn-action" id="exportJsonBtn">⬇ Kayıt & Not Yedekle</button>
-            <button type="button" class="btn-action" id="importJsonBtn">⬆ Yedek Yükle</button>
-            <input type="file" id="importJsonInput" accept=".json" hidden>
-          </div>
-
-          <div id="statusMsg" style="font-size:11.5px;color:#6ee7b7;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);padding:9px 11px;border-radius:10px">
-            KMZ veritabanı hazır.
-          </div>
+      <!-- 2. ROTA PLANLAMA -->
+      <section id="tab-route" class="panel">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button id="optimizeBtn" class="warn">Rotayı Optimize Et</button>
+          <button id="toggleLineBtn">Rota Çizgisi: Açık</button>
+          <button id="navBtn" class="success">Google Maps Navigasyon</button>
+          <button id="clearRouteBtn" class="danger">Rotayı Temizle</button>
         </div>
-      </div>
+        <div id="routeSummary" class="field-item" style="cursor:default;">
+          Rota boş. Saha listesinden nokta ekleyin.
+        </div>
+        <div id="routeList"></div>
+      </section>
+
+      <!-- 3. KMZ / KML KATMANLARI -->
+      <section id="tab-layers" class="panel">
+        <div id="layersList"></div>
+      </section>
+
+      <!-- 4. ORTAK EKİP GİRİŞİ & SUPABASE SENKRON -->
+      <section id="tab-cloud" class="panel">
+        <div class="field-item" style="cursor:default;display:flex;flex-direction:column;gap:6px;">
+          <strong>Ortak Ekip Girişi ve Bulut Ayarları</strong>
+          <small style="color:var(--muted);">
+            İstemci kodunda gizli/yönetici anahtar saklanmaz. RLS açık Supabase projesi için URL ve anon anahtar kullanın.
+          </small>
+          <input id="sbUrl" type="url" placeholder="Supabase Project URL (https://xxx.supabase.co)" />
+          <input id="sbAnon" type="password" placeholder="Supabase Anon Key" />
+          <input id="teamPass" type="password" placeholder="Ortak Ekip Şifresi (Doğrulama)" />
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="teamLoginBtn" class="primary">Ekip Girişi</button>
+            <button id="syncPushBtn">Buluta Yükle</button>
+            <button id="syncPullBtn">Buluttan Çek</button>
+          </div>
+          <small id="cloudStatus" style="color:var(--muted);">Durum: Çevrimdışı / Yerel mod</small>
+        </div>
+      </section>
     </aside>
 
-    <!-- SAĞ TAM EKRAN HARİTA ALANI -->
-    <main class="map-stage map-dark-tiles" id="mapStage">
-      <div id="map"></div>
+    <div id="map" role="region" aria-label="Saha haritası"></div>
+  </main>
 
-      <div class="map-floating-bar">
-        <button type="button" class="float-btn" id="mapStyleBtn">🌗 Koyu Harita</button>
-        <button type="button" class="float-btn active" id="routeLineBtn">〰️ Rota Çizgisi</button>
-        <button type="button" class="float-btn" id="fitBoundsBtn">🎯 Tümünü Sığdır</button>
-        <button type="button" class="float-btn" id="myLocBtn" style="display:none">📍 Konumum</button>
+  <div id="toast" class="toast"></div>
+
+  <div class="report-backdrop" id="reportBackdrop" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <div class="report-dialog">
+      <h2 id="reportTitle">Saha ziyaret raporu</h2>
+      <p class="sub" id="reportSubtitle">Saha ziyaret edildi. WhatsApp raporu hazırlamak ister misiniz?</p>
+      <div id="reportChecklist" class="report-checks">
+        <label class="report-check"><input type="checkbox" data-report="Etiket yapıştırıldı."><span>Etiket yapıştırıldı</span></label>
+        <label class="report-check"><input type="checkbox" data-report="Hareketli kamera somunlu civata ile sabitlendi."><span>Hareketli kamera somunlu civata ile sabitlendi</span></label>
+        <label class="report-check"><input type="checkbox" data-report="Switch ve pano adaptörüne topraklama bağlandı."><span>Switch / pano adaptörüne topraklama bağlandı</span></label>
+        <label class="report-check"><input type="checkbox" data-report="Kabinin kablo girişi köpük ile kapatıldı."><span>Kabinin kablo girişi köpük ile kapatıldı</span></label>
+        <label class="report-check"><input type="checkbox" data-report="Toprak kablosu gövdeye bağlandı."><span>Toprak kablosu gövdeye bağlandı</span></label>
+        <label class="report-check"><input type="checkbox" data-report="Saha devreye alındı."><span>Saha devreye alındı</span></label>
+        <label class="report-check"><input type="checkbox" data-report="Kamera açı ayarı yapıldı."><span>Kamera açı ayarı yapıldı</span></label>
+        <label class="report-check"><input type="checkbox" data-report="PTS-1 / PTS-2 / PTS-3 reglajları yapıldı."><span>PTS-1 / PTS-2 / PTS-3 reglajları yapıldı</span></label>
+        <label class="report-check"><input type="checkbox" data-report="Eksikler giderildi."><span>Sahadaki eksikler giderildi</span></label>
+        <label class="report-check"><input type="checkbox" data-report="Fiber arızası mevcut; Telekom kontrol edecek."><span>Fiber arızası mevcut; Telekom kontrol edecek</span></label>
       </div>
-
-      <div class="map-bottom-hud">
-        <div class="hud-pill">
-          <span><i class="leg-dot" style="background:#3b82f6"></i>Bekleyen</span>
-          <span><i class="leg-dot" style="background:#f59e0b"></i>Rotada</span>
-          <span><i class="leg-dot" style="background:#10b981"></i>Gidildi</span>
-          <span><i class="leg-dot" style="background:#a855f7"></i>Notlu</span>
-        </div>
-        <div class="hud-pill" id="hudGpsInfo">GPS: Konum bekleniyor</div>
-      </div>
-    </main>
-  </div>
-
-  <!-- Gelişmiş Saha Notu Ekleme / Düzenleme Modalı -->
-  <div class="modal-bg" id="noteModal">
-    <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-        <div>
-          <strong style="font-size:15.5px;display:block;color:#fff" id="noteTitle">Saha Notu</strong>
-          <span style="font-size:11.5px;color:var(--text-dim)" id="noteSub"></span>
-        </div>
-        <button type="button" class="mini-btn" id="noteCloseX">✕</button>
-      </div>
-
-      <div class="quick-tags">
-        <button type="button" class="q-tag" data-tag="⚡ Enerji sorunu">+ Enerji sorunu</button>
-        <button type="button" class="q-tag" data-tag="🎥 Kamera açı ayarı">+ Kamera açı ayarı</button>
-        <button type="button" class="q-tag" data-tag="🔀 Switch IP yapılandırma hatası">+ Switch IP yapılandırma hatası</button>
-        <button type="button" class="q-tag" data-tag="📷 Kamera IP yapılandırma hatası">+ Kamera IP yapılandırma hatası</button>
-        <button type="button" class="q-tag" data-tag="🧵 Saha fiber hatası">+ Saha fiber hatası</button>
-      </div>
-
-      <textarea class="modal-textarea" id="noteInput" placeholder="Bu saha için arıza, malzeme, direk numarası veya saha notunuzu yazın..."></textarea>
-
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px">
-        <button type="button" class="mini-btn" id="noteDeleteBtn" style="color:#fda4af;border-color:rgba(244,63,94,0.4)">🗑 Notu Sil</button>
-        <div style="display:flex;gap:8px;margin-left:auto">
-          <button type="button" class="mini-btn" id="noteCancelBtn">İptal</button>
-          <button type="button" class="mini-btn nav-go" id="noteSaveBtn" style="padding:7px 14px;font-size:12px">💾 Notu Kaydet</button>
-        </div>
+      <label for="reportCustom" style="display:block;margin:10px 0 6px;font-weight:600">Ek rapor / açıklama</label>
+      <textarea id="reportCustom" placeholder="İstersen sahaya özel açıklama ekle..."></textarea>
+      <div class="report-preview" id="reportPreview"></div>
+      <div class="report-actions">
+        <button type="button" id="reportNoBtn">Hayır, geç</button>
+        <button type="button" id="reportCopyBtn">Metni kopyala</button>
+        <button type="button" class="primary" id="reportWhatsAppBtn">WhatsApp'ta paylaş</button>
       </div>
     </div>
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script>
-    // Supabase projenizin Project URL ve anon/public key bilgilerini buraya girin.
-    // Bu anahtar gizli servis anahtarı değildir; veritabanı erişimi RLS politikalarıyla korunur.
-    const SUPABASE_URL = 'https://whklrphamskniykfgzdf.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_2wy3k3N6x3ZxoUEETdy67w_0YB1NjkG';
-    const CLOUD_STATE_TABLE = 'duka_app_state';
-    let cloudClient = null;
-    let cloudReady = false;
-    let cloudApplyingRemote = false;
-    let cloudSaveTimer = null;
-    let lastCloudSnapshot = '';
-    const cloudIndicator = (message, color) => {
-      const el = document.getElementById('cloudSyncIndicator');
-      if (!el) return;
-      el.style.display = 'block'; el.textContent = message;
-      el.style.color = color || '#a7f3d0';
+    const STORAGE_KEY = 'sahanav_pro_state_v1';
+    const CATEGORIES = ['1. Ekip', '2. Ekip', 'PTS noktaları', 'Diğer'];
+
+    const state = {
+      layers: [],
+      fields: [],
+      route: [],
+      filters: { search: '', status: 'all', category: 'all', sort: 'name' },
+      selectedId: null,
+      showRouteLine: true,
+      darkMap: true,
+      userPos: null,
+      cloud: { url: '', anon: '', loggedIn: false, lastSync: null }
     };
-    const $ = id => document.getElementById(id);
 
-    const BUNDLED_KMZ_DATA = [
-      {
-        name: "28 + 3 KGYS.kmz",
-        desc: "KGYS Kamera & Direk Noktaları",
-        b64: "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"
-      }
-    ];
-
-    const STORE_ROUTE = 'duka_v3_route';
-    const STORE_VISITED = 'duka_v3_visited';
-    const STORE_DATES = 'duka_v3_dates';
-    const STORE_NOTES = 'duka_v3_notes';
-    const STORE_CUSTOM_KMZ = 'duka_v3_custom_kmz';
-
-    // 138 NOKTA katmanını farklı alfabelerdeki benzer harflerle yazılsa da tanı.
-    function isRemoved138Layer(name) {
-      const normalized = String(name || '').toLocaleUpperCase('tr')
-        .replace(/[ΝИ]/g, 'N').replace(/[ΟО]/g, 'O').replace(/[ΚК]/g, 'K')
-        .replace(/[ΤТ]/g, 'T').replace(/[ΑА]/g, 'A').replace(/[ΖЗ]/g, 'Z')
-        .replace(/[^A-Z0-9]/g, '');
-      return normalized.includes('138') && normalized.includes('NOKTA') && normalized.includes('KMZ');
-    }
-
-    let records = [];
-    let kmzSources = [];
-    let routeOrder = loadArr(STORE_ROUTE);
-    let routeSet = new Set(routeOrder);
-    let visitedSet = new Set(loadArr(STORE_VISITED));
-    // Önceden gidilmiş durakları eski oturum/rotalardan da temizle.
-    routeOrder = routeOrder.filter(id => !visitedSet.has(id));
-    routeSet = new Set(routeOrder);
-    let visitedDates = loadObj(STORE_DATES);
-    let notesMap = loadObj(STORE_NOTES);
-
-    let activeKmzFilter = 'ALL';
-    let activeChipFilter = 'ALL';
-    let activeCategoryFilter = 'ALL';
-    let sortByDist = false;
-    let showRouteLine = true;
-    let gps = null;
+    let map, markersLayer, routePolyline, userMarker;
     let watchId = null;
-    let editingId = null;
 
-    let map, tileLayer, markerLayer, routeLayer, userLayer;
-    let markersMap = new Map();
-    let tileMode = 'dark';
+    ['splashLogo', 'brandLogo', 'altLogo'].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener('error', () => {
+        el.style.display = 'none';
+      });
+    });
 
-    // Tamamen ücretsiz, API Key istemeyen ve filigransız OpenStreetMap / Esri katmanları
-    const MAP_THEMES = {
-      dark: {
-        label: '🌗 Koyu Harita',
-        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-        attr: '© OpenStreetMap',
-        darkFilter: true
-      },
-      street: {
-        label: '🗺️ Açık Harita',
-        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-        attr: '© OpenStreetMap',
-        darkFilter: false
-      },
-      sat: {
-        label: '🛰️ Uydu Görünümü',
-        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        attr: '© Esri World Imagery',
-        darkFilter: false
-      }
-    };
+    function toast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.borderColor = isError ? 'var(--danger)' : 'var(--accent)';
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
 
-    function loadArr(k) {
-      try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (_) { return []; }
+    function trNorm(str = '') {
+      return String(str)
+        .replace(/İ/g, 'i').replace(/I/g, 'ı')
+        .toLocaleLowerCase('tr')
+        .normalize('NFC');
     }
-    function loadObj(k) {
-      try { const v = JSON.parse(localStorage.getItem(k)); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; } catch (_) { return {}; }
+
+    function haversineKm(a, b) {
+      const R = 6371;
+      const toRad = (d) => (d * Math.PI) / 180;
+      const dLat = toRad(b.lat - a.lat);
+      const dLng = toRad(b.lng - a.lng);
+      const s = Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
     }
-    function getCloudState() {
-      return {
-        routeOrder,
-        visited: [...visitedSet],
-        visitedDates,
-        notesMap,
-        customKmz: loadArr(STORE_CUSTOM_KMZ).filter(c => c && !isRemoved138Layer(c.name))
-      };
-    }
-    function applyCloudState(data, persistLocal = true) {
-      if (!data || typeof data !== 'object') return;
-      cloudApplyingRemote = true;
-      if (Array.isArray(data.routeOrder)) routeOrder = data.routeOrder;
-      if (Array.isArray(data.visited)) visitedSet = new Set(data.visited);
-      if (data.visitedDates && typeof data.visitedDates === 'object') visitedDates = data.visitedDates;
-      if (data.notesMap && typeof data.notesMap === 'object') notesMap = data.notesMap;
-      if (Array.isArray(data.customKmz)) {
-        const clean = data.customKmz.filter(c => c && c.name && Array.isArray(c.records) && !isRemoved138Layer(c.name));
-        try { localStorage.setItem(STORE_CUSTOM_KMZ, JSON.stringify(clean)); } catch (_) {}
-      }
-      routeOrder = routeOrder.filter(id => !visitedSet.has(id));
-      routeSet = new Set(routeOrder);
-      if (persistLocal) {
-        try {
-          localStorage.setItem(STORE_ROUTE, JSON.stringify(routeOrder));
-          localStorage.setItem(STORE_VISITED, JSON.stringify([...visitedSet]));
-          localStorage.setItem(STORE_DATES, JSON.stringify(visitedDates));
-          localStorage.setItem(STORE_NOTES, JSON.stringify(notesMap));
-        } catch (_) {}
-      }
-      cloudApplyingRemote = false;
-    }
-    async function pushCloudState() {
-      if (!cloudReady || cloudApplyingRemote || !cloudClient) return;
-      const data = getCloudState();
-      const snapshot = JSON.stringify(data);
-      if (snapshot === lastCloudSnapshot) return;
-      cloudIndicator('☁ Senkronize ediliyor…', '#fbbf24');
-      const { error } = await cloudClient.from(CLOUD_STATE_TABLE).upsert({ id: 1, data, updated_at: new Date().toISOString() }, { onConflict: 'id' });
-      if (error) {
-        console.error('Bulut kayıt hatası:', error);
-        cloudIndicator('⚠ Senkronizasyon hatası', '#fda4af');
-        return;
-      }
-      lastCloudSnapshot = snapshot;
-      cloudIndicator('☁ Tüm cihazlarla senkron', '#a7f3d0');
-    }
-    function saveAll() {
+
+    function saveState() {
       try {
-        localStorage.setItem(STORE_ROUTE, JSON.stringify(routeOrder));
-        localStorage.setItem(STORE_VISITED, JSON.stringify([...visitedSet]));
-        localStorage.setItem(STORE_DATES, JSON.stringify(visitedDates));
-        localStorage.setItem(STORE_NOTES, JSON.stringify(notesMap));
-      } catch (_) {}
-      if (cloudReady && !cloudApplyingRemote) {
-        clearTimeout(cloudSaveTimer);
-        cloudSaveTimer = setTimeout(() => pushCloudState(), 350);
-      }
-    }
-    async function loadCloudState() {
-      const { data, error } = await cloudClient.from(CLOUD_STATE_TABLE).select('data').eq('id', 1).maybeSingle();
-      if (error) throw error;
-      if (data && data.data) {
-        applyCloudState(data.data);
-        lastCloudSnapshot = JSON.stringify(getCloudState());
-      } else {
-        // İlk kurulum: bu cihazdaki mevcut kayıtlar başlangıç verisi olarak buluta aktarılır.
-        lastCloudSnapshot = '';
-        await pushCloudState();
-      }
-    }
-    function subscribeCloudChanges() {
-      cloudClient.channel('duka-shared-state')
-        .on('postgres_changes', { event: '*', schema: 'public', table: CLOUD_STATE_TABLE, filter: 'id=eq.1' }, payload => {
-          const incoming = payload.new && payload.new.data;
-          if (!incoming) return;
-          const snapshot = JSON.stringify(incoming);
-          if (snapshot === lastCloudSnapshot) return;
-          applyCloudState(incoming);
-          lastCloudSnapshot = JSON.stringify(getCloudState());
-          if (typeof render === 'function' && records.length) render();
-          cloudIndicator('☁ Diğer cihazdan güncellendi', '#a7f3d0');
-        })
-        .subscribe(status => {
-          if (status === 'SUBSCRIBED') cloudIndicator('☁ Canlı senkronizasyon açık', '#a7f3d0');
-          else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') cloudIndicator('⚠ Canlı bağlantı kesildi', '#fda4af');
-        });
-    }
-    async function authenticateAndLoadCloud() {
-      const overlay = $('cloudAuthOverlay');
-      const form = $('cloudLoginForm');
-      const errorBox = $('cloudAuthError');
-      if (!window.supabase || SUPABASE_URL.includes('BURAYA') || SUPABASE_ANON_KEY.includes('BURAYA')) {
-        errorBox.textContent = 'Supabase kurulumu henüz tamamlanmadı. Önce proje URL ve anon key bilgileri index.html dosyasına eklenmeli.';
-        return false;
-      }
-      cloudClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      const { data: sessionData } = await cloudClient.auth.getSession();
-      if (!sessionData.session) {
-        await new Promise(resolve => {
-          form.onsubmit = async e => {
-            e.preventDefault();
-            const btn = $('cloudLoginButton'); btn.disabled = true; btn.textContent = 'Kontrol ediliyor…';
-            errorBox.textContent = '';
-            // Tek ortak hesap Supabase Dashboard üzerinden oluşturulur; e-posta kod içinde tutulmaz.
-            const sharedEmail = 'ekip@duka.com';
-            const { error } = await cloudClient.auth.signInWithPassword({ email: sharedEmail, password: $('cloudPassword').value });
-            if (error) {
-              errorBox.textContent = 'Giriş yapılamadı. Şifreyi kontrol edin.';
-              btn.disabled = false; btn.textContent = 'Güvenli giriş yap';
-              return;
-            }
-            resolve();
-          };
-        });
-      }
-      try {
-        try { cloudIndicator('☁ Bulut verileri yükleniyor…'); } catch (_) {}
-        cloudReady = true;
-        await loadCloudState();
-        subscribeCloudChanges();
-        overlay.remove();
-        return true;
+        const snapshot = {
+          layers: state.layers,
+          fields: state.fields,
+          route: state.route,
+          showRouteLine: state.showRouteLine,
+          darkMap: state.darkMap,
+          cloud: { url: state.cloud.url, loggedIn: state.cloud.loggedIn, lastSync: state.cloud.lastSync }
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
       } catch (err) {
-        console.error(err);
-        errorBox.textContent = 'Bulut verilerine erişilemedi. Supabase SQL ve erişim politikalarını kontrol edin.';
-        cloudIndicator('⚠ Bulut bağlantı hatası', '#fda4af');
-        return false;
+        toast('Yerel kayıt hatası: ' + err.message, true);
       }
     }
 
-    // HTML & Attribute içinde tırnak/özel karakter kaynaklı kırılmayı tamamen önleyen güvenli kaçış
-    function esc(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-    }
-
-    // Not verisini geriye dönük uyumlu okuma (hem düz string hem {text, updatedAt} destekler)
-    function getNoteObj(id) {
-      const raw = notesMap[id];
-      if (!raw) return null;
-      if (typeof raw === 'string') return { text: raw, updatedAt: '' };
-      if (typeof raw === 'object' && raw.text) return raw;
-      return null;
-    }
-
-    function stripHtml(html) {
-      if (!html) return '';
-      const d = document.createElement('div');
-      d.innerHTML = html;
-      return (d.textContent || d.innerText || '').replace(/\s+/g, ' ').trim();
-    }
-
-    function haversineKm(lat1, lon1, lat2, lon2) {
-      const R = 6371, rad = x => x * Math.PI / 180;
-      const dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
-      return 2 * R * Math.asin(Math.sqrt(a));
-    }
-
-    function fmtDist(km) {
-      if (km === null || km === undefined || !Number.isFinite(km)) return '';
-      return km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(1) + ' km';
-    }
-
-    function b64ToArrayBuffer(b64) {
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return bytes.buffer;
-    }
-
-    async function extractKmlFromKmz(buffer) {
-      const u = new Uint8Array(buffer);
-      const v = new DataView(buffer);
-      let eocd = -1;
-      for (let i = u.length - 22; i >= Math.max(0, u.length - 65558); i--) {
-        if (v.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.layers)) state.layers = parsed.layers;
+        if (Array.isArray(parsed.fields)) state.fields = parsed.fields;
+        if (Array.isArray(parsed.route)) state.route = parsed.route;
+        if (typeof parsed.showRouteLine === 'boolean') state.showRouteLine = parsed.showRouteLine;
+        if (typeof parsed.darkMap === 'boolean') state.darkMap = parsed.darkMap;
+        if (parsed.cloud) Object.assign(state.cloud, parsed.cloud);
+      } catch {
+        toast('Kayıtlı yerel veri okunamadı; temiz başlangıç yapıldı.', true);
       }
-      if (eocd < 0) throw Error('Geçersiz KMZ arşivi');
-      const count = v.getUint16(eocd + 10, true);
-      let p = v.getUint32(eocd + 16, true);
-      const candidates = [];
-      for (let n = 0; n < count; n++) {
-        if (v.getUint32(p, true) !== 0x02014b50) break;
-        const method = v.getUint16(p + 10, true);
-        const size = v.getUint32(p + 20, true);
-        const nl = v.getUint16(p + 28, true);
-        const el = v.getUint16(p + 30, true);
-        const cl = v.getUint16(p + 32, true);
-        const local = v.getUint32(p + 42, true);
-        const name = new TextDecoder().decode(u.slice(p + 46, p + 46 + nl));
-        if (/\.kml$/i.test(name)) candidates.push({ name, method, size, local });
-        p += 46 + nl + el + cl;
-      }
-      if (!candidates.length) throw Error('KMZ içinde KML bulunamadı');
-      candidates.sort((a, b) => (a.name.toLowerCase() === 'doc.kml' ? -1 : 0) - (b.name.toLowerCase() === 'doc.kml' ? -1 : 0));
-      const f = candidates[0];
-      const nl = v.getUint16(f.local + 26, true);
-      const el = v.getUint16(f.local + 28, true);
-      const comp = u.slice(f.local + 30 + nl + el, f.local + 30 + nl + el + f.size);
-      let raw;
-      if (f.method === 0) raw = comp;
-      else if (f.method === 8) {
-        const ds = new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-        raw = new Uint8Array(await new Response(ds).arrayBuffer());
-      } else throw Error('Desteklenmeyen sıkıştırma');
-      return new TextDecoder('utf-8').decode(raw);
     }
 
-    function parseKml(xml, fileName) {
-      const doc = new DOMParser().parseFromString(xml, 'application/xml');
-      const out = [];
-      for (const pm of doc.getElementsByTagNameNS('*', 'Placemark')) {
-        const name = pm.getElementsByTagNameNS('*', 'name')[0]?.textContent.trim() || ('Nokta ' + (out.length + 1));
-        const desc = stripHtml(pm.getElementsByTagNameNS('*', 'description')[0]?.textContent.trim() || '');
-        const pt = [...pm.getElementsByTagNameNS('*', 'Point')][0];
-        const coords = pt?.getElementsByTagNameNS('*', 'coordinates')[0]?.textContent.trim();
-        if (!coords) continue;
-        const parts = coords.split(/\s+/)[0].split(',');
-        const lon = +parts[0], lat = +parts[1];
-        if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-        out.push({
-          id: `${fileName}::${out.length}::${name}`,
+    function detectCategory(text = '') {
+      const n = trNorm(text);
+      if (n.includes('1. ekip') || n.includes('1 ekip')) return '1. Ekip';
+      if (n.includes('2. ekip') || n.includes('2 ekip')) return '2. Ekip';
+      if (n.includes('pts')) return 'PTS noktaları';
+      return 'Diğer';
+    }
+
+    function parseKmlText(kmlText, fileName, layerDesc = '') {
+      const doc = new DOMParser().parseFromString(kmlText, 'application/xml');
+      if (doc.querySelector('parsererror')) {
+        throw new Error('KML XML yapısı bozuk.');
+      }
+      const placemarks = [...doc.getElementsByTagName('Placemark')];
+      const extracted = [];
+
+      placemarks.forEach((pm, idx) => {
+        const coordEl = pm.getElementsByTagName('coordinates')[0];
+        if (!coordEl) return;
+        const parts = coordEl.textContent.trim().split(/[\s,]+/).filter(Boolean);
+        const lng = Number(parts[0]);
+        const lat = Number(parts[1]);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+          return;
+        }
+        const name = (pm.getElementsByTagName('name')[0]?.textContent || `Nokta ${idx + 1}`).trim();
+        const description = (pm.getElementsByTagName('description')[0]?.textContent || '').trim();
+        const pmId = pm.getAttribute('id') || `${idx}`;
+        const uid = `${fileName}::${pmId}::${lat.toFixed(6)}::${lng.toFixed(6)}`;
+        const category = detectCategory(`${fileName} ${layerDesc} ${name} ${description}`);
+
+        extracted.push({
+          id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2)}`,
+          uid,
           name,
-          file: fileName,
-          desc,
+          fileName,
+          category,
+          description,
           lat,
-          lon
+          lng,
+          visited: false,
+          visitedAt: null,
+          note: '',
+          noteUpdatedAt: null
         });
-      }
-      return out;
-    }
-
-    async function initDatabase() {
-      records = [];
-      kmzSources = [];
-
-      for (const item of BUNDLED_KMZ_DATA) {
-        try {
-          const xml = await extractKmlFromKmz(b64ToArrayBuffer(item.b64));
-          const parsed = parseKml(xml, item.name);
-          records.push(...parsed);
-          kmzSources.push({ name: item.name, desc: item.desc, count: parsed.length });
-        } catch (e) {
-          console.error(item.name, e);
-        }
-      }
-
-      const customList = loadArr(STORE_CUSTOM_KMZ).filter(c => c && !isRemoved138Layer(c.name));
-      // Eski tarayıcı kaydındaki 138 NOKTA kopyasını da kalıcı olarak temizle.
-      try { localStorage.setItem(STORE_CUSTOM_KMZ, JSON.stringify(customList)); } catch (_) {}
-      records = records.filter(r => !isRemoved138Layer(r.file));
-      kmzSources = kmzSources.filter(k => !isRemoved138Layer(k.name));
-      for (const c of customList) {
-        if (c && c.name && Array.isArray(c.records)) {
-          records = records.filter(r => r.file !== c.name);
-          kmzSources = kmzSources.filter(k => k.name !== c.name);
-          records.push(...c.records);
-          kmzSources.push({ name: c.name, desc: 'Cihazdan Yüklenen Katman', count: c.records.length });
-        }
-      }
-
-      render();
-      fitAllMarkers();
-      $('statusMsg').textContent = `${kmzSources.length} KMZ katmanı ve toplam ${records.length} saha noktası aktif.`;
-    }
-
-    // JSON yedeğindeki gidilmiş sahalar gruplandırma dışında tutuldu.
-    // Kalan sahalar koordinat yakınlığına göre iki kümeye ayrıldı.
-    function getPointCategory(name) {
-      const n = String(name || '').trim().toUpperCase();
-      if (['PTS-1','PTS-2','PTS-3'].includes(n)) return 'PTS';
-      if (['612','605','601','598'].includes(n)) return 'TEAM1';
-      if (['616','599','597','591','590'].includes(n)) return 'TEAM2';
-      return 'VISITED';
-    }
-
-    function getVisibleRecords() {
-      const q = $('searchInput').value.toLocaleLowerCase('tr').trim();
-      const list = records.filter(r => {
-        if (activeKmzFilter !== 'ALL' && r.file !== activeKmzFilter) return false;
-        if (activeCategoryFilter !== 'ALL' && getPointCategory(r.name) !== activeCategoryFilter) return false;
-        if (activeChipFilter === 'VISITED' && !visitedSet.has(r.id)) return false;
-        if (activeChipFilter === 'UNVISITED' && visitedSet.has(r.id)) return false;
-        if (activeChipFilter === 'ROUTE' && !routeSet.has(r.id)) return false;
-        if (activeChipFilter === 'NOTED' && !getNoteObj(r.id)) return false;
-        if (!q) return true;
-        const nObj = getNoteObj(r.id);
-        const noteTxt = nObj ? nObj.text : '';
-        const hay = `${r.name} ${r.file} ${r.desc} ${noteTxt} ${r.lat.toFixed(5)},${r.lon.toFixed(5)}`.toLocaleLowerCase('tr');
-        return hay.includes(q);
       });
 
-      if (sortByDist && gps) {
-        list.sort((a, b) => haversineKm(gps.lat, gps.lon, a.lat, a.lon) - haversineKm(gps.lat, gps.lon, b.lat, b.lon));
+      return extracted;
+    }
+
+    async function handleFiles(fileList) {
+      for (const file of [...fileList]) {
+        const lower = file.name.toLowerCase();
+        try {
+          let kmlText = '';
+          let layerDesc = '';
+
+          if (lower.endsWith('.kmz')) {
+            if (typeof JSZip === 'undefined') throw new Error('JSZip kütüphanesi yüklenemedi.');
+            const zip = await JSZip.loadAsync(await file.arrayBuffer());
+            const kmlEntry = Object.values(zip.files).find((f) => !f.dir && f.name.toLowerCase().endsWith('.kml'));
+            if (!kmlEntry) throw new Error('KMZ arşivi içinde KML dosyası bulunamadı.');
+            kmlText = await kmlEntry.async('text');
+            layerDesc = `KMZ (${kmlEntry.name})`;
+          } else if (lower.endsWith('.kml')) {
+            kmlText = await file.text();
+            layerDesc = 'KML';
+          } else {
+            toast(`Desteklenmeyen dosya: ${file.name}`, true);
+            continue;
+          }
+
+          const parsedFields = parseKmlText(kmlText, file.name, layerDesc);
+          if (!parsedFields.length) {
+            toast(`${file.name} içinde geçerli koordinat bulunamadı.`, true);
+            continue;
+          }
+
+          const existingUids = new Set(state.fields.map((f) => f.uid));
+          const freshFields = parsedFields.filter((f) => !existingUids.has(f.uid));
+          state.fields.push(...freshFields);
+
+          const existingLayer = state.layers.find((l) => l.name === file.name);
+          const totalInLayer = state.fields.filter((f) => f.fileName === file.name).length;
+          if (existingLayer) {
+            existingLayer.count = totalInLayer;
+            existingLayer.active = true;
+          } else {
+            state.layers.push({
+              id: `layer_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+              name: file.name,
+              description: layerDesc,
+              count: totalInLayer,
+              active: true,
+              selected: true
+            });
+          }
+
+          toast(`${file.name}: ${freshFields.length} yeni saha eklendi.`);
+        } catch (err) {
+          toast(`${file.name} yüklenemedi: ${err.message}`, true);
+        }
+      }
+      saveState();
+      renderAll();
+    }
+
+    function initMap() {
+      map = L.map('map', { zoomControl: true }).setView([37.0662, 37.3833], 11);
+      markersLayer = L.layerGroup().addTo(map);
+      routePolyline = L.polyline([], { color: '#38bdf8', weight: 4, dashArray: '8 6' }).addTo(map);
+      applyMapTheme();
+    }
+
+    function applyMapTheme() {
+      if (map._tileLayer) map.removeLayer(map._tileLayer);
+      const url = state.darkMap
+        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+        : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+      map._tileLayer = L.tileLayer(url, { maxZoom: 19, attribution: '&copy; OpenStreetMap / CARTO' }).addTo(map);
+      document.getElementById('themeBtn').textContent = state.darkMap ? 'Açık Harita' : 'Koyu Harita';
+    }
+
+    function getActiveLayerNames() {
+      return new Set(state.layers.filter((l) => l.active).map((l) => l.name));
+    }
+
+    function getFilteredFields() {
+      const activeLayers = getActiveLayerNames();
+      const q = trNorm(state.filters.search);
+      const routeSet = new Set(state.route);
+
+      let list = state.fields.filter((f) => {
+        if (state.layers.length && !activeLayers.has(f.fileName)) return false;
+        if (state.filters.status === 'pending' && f.visited) return false;
+        if (state.filters.status === 'visited' && !f.visited) return false;
+        if (state.filters.status === 'route' && !routeSet.has(f.id)) return false;
+        if (state.filters.status === 'notes' && !f.note.trim()) return false;
+        if (state.filters.category !== 'all' && f.category !== state.filters.category) return false;
+
+        if (q) {
+          const hay = trNorm(`${f.name} ${f.fileName} ${f.description} ${f.lat},${f.lng} ${f.note}`);
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (state.filters.sort === 'distance') {
+        if (!state.userPos) {
+          toast('Mesafe sıralaması için GPS konumu gerekli.', true);
+        } else {
+          list = [...list].sort((a, b) => haversineKm(state.userPos, a) - haversineKm(state.userPos, b));
+        }
+      } else {
+        list = [...list].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
       }
       return list;
     }
 
-    function toggleRoute(id, force) {
-      id = String(id || '');
-      if (!id || !records.some(r => String(r.id) === id)) {
-        console.warn('Rota ekleme: saha kimliği bulunamadı', id);
-        cloudIndicator('⚠ Saha rotaya eklenemedi', '#fda4af');
+    let reportFieldId = null;
+
+    function buildVisitReport() {
+      const f = state.fields.find((x) => x.id === reportFieldId);
+      if (!f) return '';
+      const selected = [...document.querySelectorAll('#reportChecklist input:checked')]
+        .map((el) => el.dataset.report);
+      const custom = $('reportCustom').value.trim();
+      const title = `${f.name} No'lu saha`;
+      return [title, ...selected.map((item) => `- ${item}`),
+        ...(custom ? custom.split(/\r?\n/).filter(Boolean).map((line) => line.startsWith('-') ? line : `- ${line}`) : [])].join('\n');
+    }
+
+    function refreshVisitReportPreview() {
+      $('reportPreview').textContent = buildVisitReport() || 'Rapor maddesi seçin veya ek açıklama yazın.';
+    }
+
+    function openVisitReport(id) {
+      const f = state.fields.find((x) => x.id === id);
+      if (!f) return;
+      reportFieldId = id;
+      $('reportSubtitle').textContent = `${f.name} sahası ziyaret edildi. WhatsApp'a rapor göndermek ister misiniz? Maddeleri seçip mesajı oluşturabilirsiniz.`;
+      document.querySelectorAll('#reportChecklist input').forEach((el) => el.checked = false);
+      $('reportCustom').value = f.note || '';
+      refreshVisitReportPreview();
+      $('reportBackdrop').classList.add('open');
+    }
+
+    function closeVisitReport() {
+      $('reportBackdrop').classList.remove('open');
+      reportFieldId = null;
+    }
+
+    async function shareVisitReport() {
+      const message = buildVisitReport();
+      if (!message || message.split('\n').length < 2) {
+        toast('WhatsApp raporu için en az bir madde seçin veya açıklama yazın.', true);
         return;
       }
-      const next = typeof force === 'boolean' ? force : !routeSet.has(id);
-      if (next) {
-        if (visitedSet.has(id)) return;
-        if (!routeSet.has(id)) { routeSet.add(id); routeOrder.push(id); }
-      } else {
-        routeSet.delete(id);
-        routeOrder = routeOrder.filter(x => x !== id);
-      }
-      saveAll();
-      render();
-      if (cloudReady) pushCloudState();
-    }
-
-    function toggleVisited(id, force) {
-      const next = typeof force === 'boolean' ? force : !visitedSet.has(id);
-      if (next) {
-        visitedSet.add(id);
-        // Gidildi işaretlenen saha akıllı rotadan otomatik çıkarılır.
-        routeSet.delete(id);
-        routeOrder = routeOrder.filter(x => x !== id);
-        visitedDates[id] = new Date().toLocaleString('tr-TR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
-      } else {
-        visitedSet.delete(id);
-        delete visitedDates[id];
-      }
-      saveAll();
-      render();
-    }
-
-    // Noktayı haritanın gerçek görünür alanına hizala: mobil alt panel açıksa
-    // panelin üzerinde kalan harita alanının ortası, panel kapalıysa ekran ortası.
-    function centerOnVisibleMap(latlng, zoom, animate = true) {
-      if (!map) return;
-      map.invalidateSize({ pan: false });
-      map.setView(latlng, zoom, { animate });
-      requestAnimationFrame(() => {
-        if (!map) return;
-        const size = map.getSize();
-        let targetY = size.y / 2;
-        if (window.innerWidth <= 900) {
-          const panel = $('sidebar');
-          if (panel && !panel.classList.contains('collapsed')) {
-            const mapRect = $('mapStage').getBoundingClientRect();
-            const panelRect = panel.getBoundingClientRect();
-            const visibleBottom = Math.max(0, Math.min(size.y, panelRect.top - mapRect.top));
-            if (visibleBottom > 80) targetY = visibleBottom / 2;
-          }
+      try {
+        if (navigator.share) {
+          await navigator.share({ text: message });
+          closeVisitReport();
+          toast('Paylaşım menüsü açıldı. WhatsApp sohbetini seçip gönderin.');
+        } else {
+          window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+          toast('WhatsApp açıldı. Sohbeti seçip mesajı gönderin.');
         }
-        const deltaY = targetY - size.y / 2;
-        if (Math.abs(deltaY) > 2) map.panBy([0, deltaY], { animate, duration: 0.25 });
-      });
-    }
-
-    function focusSite(id) {
-      const r = records.find(x => x.id === id);
-      if (!r || !map) return;
-      if (window.innerWidth <= 900) {
-        $('sidebar').classList.add('collapsed');
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
       }
-      centerOnVisibleMap([r.lat, r.lon], 16, true);
-      const m = markersMap.get(id);
-      if (m) m.openPopup();
     }
 
-    function openExternalNav(lat, lon) {
-      window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lon}`, '_blank', 'noopener');
+    function toggleVisit(id) {
+      const f = state.fields.find((x) => x.id === id);
+      if (!f) return;
+      const markAsVisited = !f.visited;
+      f.visited = markAsVisited;
+      if (markAsVisited) {
+        f.visitedAt = new Date().toISOString();
+        state.route = state.route.filter((rid) => rid !== id);
+      } else {
+        f.visitedAt = null;
+      }
+      saveState();
+      renderAll();
+      if (markAsVisited) openVisitReport(id);
+    }
+
+    function toggleRoute(id) {
+      const f = state.fields.find((x) => x.id === id);
+      if (!f) return;
+      if (state.route.includes(id)) {
+        state.route = state.route.filter((x) => x !== id);
+      } else {
+        if (f.visited) {
+          toast('Ziyaret edilmiş saha rotaya eklenemez; önce bekleyene alın.', true);
+          return;
+        }
+        state.route.push(id);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function editNote(id) {
+      const f = state.fields.find((x) => x.id === id);
+      if (!f) return;
+      const next = prompt(`${f.name} için saha notu (silmek için boş bırakın):`, f.note || '');
+      if (next === null) return;
+      f.note = next.trim();
+      f.noteUpdatedAt = f.note ? new Date().toISOString() : null;
+      saveState();
+      renderAll();
+    }
+
+    function focusField(id, zoom = 15) {
+      const f = state.fields.find((x) => x.id === id);
+      if (!f) return;
+      state.selectedId = id;
+      map.setView([f.lat, f.lng], Math.max(map.getZoom(), zoom));
+      renderFields();
+      renderMapMarkers();
     }
 
     function optimizeRoute() {
-      const stops = routeOrder.map(id => records.find(r => r.id === id)).filter(Boolean);
-      if (stops.length < 2) {
-        alert('En kısa rota sıralaması için rotaya en az 2 saha ekleyin.');
+      const points = state.route
+        .map((id) => state.fields.find((f) => f.id === id))
+        .filter((f) => f && !f.visited);
+
+      if (points.length < 2) {
+        toast('Optimizasyon için rotada en az 2 bekleyen saha olmalı.');
         return;
       }
-      const rem = [...stops];
-      const opt = [];
-      let curLat = gps ? gps.lat : rem[0].lat;
-      let curLon = gps ? gps.lon : rem[0].lon;
-      if (!gps) {
-        const first = rem.shift();
-        opt.push(first);
-        curLat = first.lat; curLon = first.lon;
+
+      let current = state.userPos ? { lat: state.userPos.lat, lng: state.userPos.lng } : points[0];
+      if (!state.userPos) {
+        toast('GPS konumu bulunamadı; ilk rota noktası başlangıç alındı.');
       }
-      while (rem.length) {
-        let bestI = 0, bestD = Infinity;
-        for (let i = 0; i < rem.length; i++) {
-          const d = haversineKm(curLat, curLon, rem[i].lat, rem[i].lon);
-          if (d < bestD) { bestD = d; bestI = i; }
-        }
-        const next = rem.splice(bestI, 1)[0];
-        opt.push(next);
-        curLat = next.lat; curLon = next.lon;
+
+      const remaining = [...points];
+      const ordered = [];
+      while (remaining.length) {
+        remaining.sort((a, b) => haversineKm(current, a) - haversineKm(current, b));
+        const next = remaining.shift();
+        ordered.push(next);
+        current = next;
       }
-      routeOrder = opt.map(x => x.id);
-      saveAll();
-      render();
+      state.route = ordered.map((p) => p.id);
+      saveState();
+      renderRoute();
+      renderMapMarkers();
+      toast('Rota en yakın komşu mantığıyla optimize edildi.');
     }
 
-    function openNote(id) {
-      const r = records.find(x => x.id === id);
-      if (!r) return;
-      editingId = id;
-      const existing = getNoteObj(id);
-      $('noteTitle').textContent = `📝 ${r.name} · Saha Notu`;
-      $('noteSub').textContent = `${r.file} · ${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}`;
-      $('noteInput').value = existing ? existing.text : '';
-      $('noteDeleteBtn').style.display = existing ? 'inline-flex' : 'none';
-      $('noteModal').classList.add('open');
-      setTimeout(() => $('noteInput').focus(), 40);
-    }
+    function openGoogleMapsNavigation() {
+      const points = state.route
+        .map((id) => state.fields.find((f) => f.id === id))
+        .filter((f) => f && !f.visited);
 
-    // Akıllı Tümünü Sığdır: Yalnızca saha noktalarını merkezler (uzak GPS veya alt çekmece kaymasını telafi eder)
-    function fitAllMarkers() {
-      if (!map) return;
-      map.invalidateSize();
-      const vis = getVisibleRecords();
-      const pts = vis.map(r => [r.lat, r.lon]);
-      if (!pts.length && gps) pts.push([gps.lat, gps.lon]);
-      if (!pts.length) return;
-
-      const bounds = L.latLngBounds(pts);
-      const isMobile = window.innerWidth <= 900;
-      let bottomPad = 45;
-      if (isMobile && !$('sidebar').classList.contains('collapsed')) {
-        const mapRect = $('mapStage').getBoundingClientRect();
-        const panelRect = $('sidebar').getBoundingClientRect();
-        bottomPad = Math.max(45, Math.round(mapRect.bottom - panelRect.top + 24));
+      if (!points.length) {
+        toast('Navigasyon için rotada bekleyen saha yok.', true);
+        return;
       }
-      map.fitBounds(bounds, {
-        paddingTopLeft: [35, 65],
-        paddingBottomRight: [35, bottomPad],
-        maxZoom: 14
+      const dest = points[points.length - 1];
+      const waypoints = points.slice(0, -1).map((p) => `${p.lat},${p.lng}`).join('|');
+      const origin = state.userPos ? `${state.userPos.lat},${state.userPos.lng}` : '';
+      const params = new URLSearchParams({
+        api: '1',
+        destination: `${dest.lat},${dest.lng}`,
+        travelmode: 'driving'
       });
+      if (origin) params.set('origin', origin);
+      if (waypoints) params.set('waypoints', waypoints);
+      window.open(`https://www.google.com/maps/dir/?${params.toString()}`, '_blank', 'noopener');
     }
 
-    function render() {
-      const visible = getVisibleRecords();
-      const routeStops = routeOrder.filter(id => !visitedSet.has(id)).map(id => records.find(r => r.id === id)).filter(Boolean);
-      const doneCount = records.filter(r => visitedSet.has(r.id)).length;
-      const notedCount = records.filter(r => !!getNoteObj(r.id)).length;
+    function renderStats() {
+      const total = state.fields.length;
+      const visited = state.fields.filter((f) => f.visited).length;
+      const notes = state.fields.filter((f) => f.note && f.note.trim()).length;
+      const routeCount = state.route.filter((id) => {
+        const f = state.fields.find((x) => x.id === id);
+        return f && !f.visited;
+      }).length;
+      const pct = total ? Math.round((visited / total) * 100) : 0;
 
-      $('kpiFiles').textContent = kmzSources.length;
-      $('kpiTotal').textContent = records.length;
-      $('kpiRoute').textContent = routeStops.length;
-      $('kpiDone').textContent = doneCount;
-      $('tabSitesCnt').textContent = visible.length;
-      $('tabRouteCnt').textContent = routeStops.length;
-      $('notedCntBadge').textContent = notedCount;
+      document.getElementById('stLayers').textContent = state.layers.length;
+      document.getElementById('stTotal').textContent = total;
+      document.getElementById('stRoute').textContent = routeCount;
+      document.getElementById('stVisited').textContent = visited;
+      document.getElementById('stNotes').textContent = notes;
+      document.getElementById('stProgress').textContent = `%${pct}`;
+    }
 
-      const pct = records.length ? Math.round((doneCount / records.length) * 100) : 0;
-      $('progressLabel').textContent = `%${pct} (${doneCount}/${records.length})`;
-      $('progressBar').style.width = `${pct}%`;
+    function renderFields() {
+      const listEl = document.getElementById('fieldsList');
+      const items = getFilteredFields();
+      const routeSet = new Set(state.route);
 
-      if (map && markerLayer) {
-        markerLayer.clearLayers();
-        markersMap.clear();
-        visible.forEach(r => {
-          const isR = routeSet.has(r.id);
-          const isV = visitedSet.has(r.id);
-          const nObj = getNoteObj(r.id);
-          const color = isV ? '#10b981' : (isR ? '#f59e0b' : (nObj ? '#a855f7' : '#3b82f6'));
-
-          const m = L.circleMarker([r.lat, r.lon], {
-            radius: (isR || nObj) ? 8.5 : 6.5,
-            fillColor: color,
-            color: '#ffffff',
-            weight: isR ? 2.5 : 1.5,
-            fillOpacity: 0.95
-          });
-
-          // Popup içeriğini güvenli DOM ile oluştur (özel karakter/tırnak hatası sıfır)
-          m.bindPopup(() => {
-            const wrap = document.createElement('div');
-            wrap.style.cssText = 'font-family:Inter,system-ui,sans-serif;min-width:215px';
-            wrap.innerHTML = `
-              <div style="font-weight:750;font-size:14px;color:#fff">${esc(r.name)}</div>
-              <div style="font-size:11px;color:#94a3b8;margin-top:2px">${esc(r.file)}</div>
-              <div style="font-size:11px;color:#cbd5e1;margin-top:2px">${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}</div>
-              ${nObj ? `<div style="margin-top:7px;padding:6px 8px;border-radius:7px;background:rgba(245,158,11,0.18);border-left:2.5px solid #f59e0b;color:#fde68a;font-size:11.5px;white-space:pre-wrap">📝 ${esc(nObj.text)}</div>` : ''}
-              <div class="pop-btns" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:9px"></div>
-            `;
-            const btnBox = wrap.querySelector('.pop-btns');
-
-            const bRoute = document.createElement('button');
-            bRoute.textContent = isR ? 'Rotadan Çıkar' : '+ Rotaya Ekle';
-            bRoute.style.cssText = `padding:5px 8px;border:none;border-radius:6px;background:${isR ? '#d97706' : '#2563eb'};color:#fff;font-size:11px;font-weight:650;cursor:pointer`;
-            bRoute.onclick = () => toggleRoute(r.id);
-
-            const bVis = document.createElement('button');
-            bVis.textContent = isV ? '✓ Gidildi' : 'Gidildi';
-            bVis.style.cssText = `padding:5px 8px;border:none;border-radius:6px;background:${isV ? '#059669' : '#1e293b'};color:#fff;font-size:11px;font-weight:650;cursor:pointer`;
-            bVis.onclick = () => toggleVisited(r.id);
-
-            const bNote = document.createElement('button');
-            bNote.textContent = nObj ? '📝 Notu Düzenle' : '📝 Not Ekle';
-            bNote.style.cssText = 'padding:5px 8px;border:1px solid #f59e0b;border-radius:6px;background:#0f172a;color:#fde68a;font-size:11px;font-weight:650;cursor:pointer';
-            bNote.onclick = () => openNote(r.id);
-
-            const bGo = document.createElement('button');
-            bGo.textContent = 'Git ↗';
-            bGo.style.cssText = 'padding:5px 8px;border:none;border-radius:6px;background:#0891b2;color:#fff;font-size:11px;font-weight:650;cursor:pointer';
-            bGo.onclick = () => openExternalNav(r.lat, r.lon);
-
-            btnBox.append(bRoute, bVis, bNote, bGo);
-            return wrap;
-          });
-
-          m.addTo(markerLayer);
-          markersMap.set(r.id, m);
-        });
-
-        routeLayer.clearLayers();
-        if (showRouteLine && routeStops.length > 0) {
-          const pts = [];
-          if (gps) pts.push([gps.lat, gps.lon]);
-          routeStops.forEach(s => pts.push([s.lat, s.lon]));
-          if (pts.length >= 2) {
-            L.polyline(pts, { color: '#22d3ee', weight: 3.5, opacity: 0.85, dashArray: '8, 8' }).addTo(routeLayer);
-          }
-        }
+      if (!items.length) {
+        listEl.innerHTML = '<div class="field-item" style="cursor:default;color:var(--muted);">Gösterilecek saha kaydı bulunamadı.</div>';
+        return;
       }
 
-      // Sekme 1: Saha Kartları (Data-ID ile güvenli event yönetimi)
-      $('siteList').innerHTML = visible.length
-        ? visible.map(r => {
-            const isR = routeSet.has(r.id);
-            const isV = visitedSet.has(r.id);
-            const nObj = getNoteObj(r.id);
-            const dist = gps ? fmtDist(haversineKm(gps.lat, gps.lon, r.lat, r.lon)) : '';
-            return `
-              <div class="site-card ${isV ? 'is-visited' : (isR ? 'is-route' : '')}" data-action="focus" data-id="${esc(r.id)}">
-                <div class="sc-top">
-                  <div class="sc-title">${esc(r.name)}</div>
-                  ${dist ? `<span class="sc-dist">${dist}</span>` : ''}
-                </div>
-                <div class="sc-meta">
-                  <span class="sc-badge">${esc(r.file)}</span>
-                  <span>${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}</span>
-                </div>
-                ${nObj ? `
-                  <div class="sc-note-box" data-action="note" data-id="${esc(r.id)}">
-                    <div class="sc-note-text">📝 ${esc(nObj.text)}${nObj.updatedAt ? `<span class="sc-note-meta">Güncelleme: ${esc(nObj.updatedAt)}</span>` : ''}</div>
-                  </div>
-                ` : ''}
-                <div class="sc-actions">
-                  <button type="button" class="mini-btn ${isR ? 'route-on' : ''}" data-action="route" data-id="${esc(r.id)}">${isR ? '📌 Rotada' : '+ Rota'}</button>
-                  <button type="button" class="mini-btn ${isV ? 'done-on' : ''}" data-action="visited" data-id="${esc(r.id)}">${isV ? '✓ Gidildi' : 'Gidildi'}</button>
-                  <button type="button" class="mini-btn ${nObj ? 'note-on' : ''}" data-action="note" data-id="${esc(r.id)}">${nObj ? '📝 Notu Düzenle' : '+ Not Ekle'}</button>
-                  <button type="button" class="mini-btn nav-go" data-action="go" data-lat="${r.lat}" data-lon="${r.lon}">Git ↗</button>
-                </div>
-              </div>
-            `;
-          }).join('')
-        : '<div style="text-align:center;padding:28px 12px;color:var(--text-dim);font-size:12.5px">Arama veya filtreye uygun saha bulunamadı.</div>';
+      listEl.innerHTML = items.map((f) => {
+        const dist = state.userPos ? `${haversineKm(state.userPos, f).toFixed(2)} km` : 'GPS yok';
+        const inRoute = routeSet.has(f.id);
+        return `
+          <article class="field-item ${state.selectedId === f.id ? 'selected' : ''} ${f.visited ? 'visited' : ''}" onclick="focusField('${f.id}')">
+            <div class="field-top">
+              <strong>${escapeHtml(f.name)}</strong>
+              <small style="color:var(--muted);">${dist}</small>
+            </div>
+            <small style="color:var(--muted);display:block;">${escapeHtml(f.fileName)} · ${f.lat.toFixed(5)}, ${f.lng.toFixed(5)}</small>
+            ${f.note ? `<small style="color:#fcd34d;display:block;margin-top:4px;">Not: ${escapeHtml(f.note)}</small>` : ''}
+            <div class="badges">
+              <span class="badge">${escapeHtml(f.category)}</span>
+              <span class="badge ${f.visited ? 'ok' : ''}">${f.visited ? 'Ziyaret Edildi' : 'Bekleyen'}</span>
+              ${inRoute ? '<span class="badge route">Rotada</span>' : ''}
+              ${f.note ? '<span class="badge note">Notlu</span>' : ''}
+            </div>
+            <div class="actions-row" onclick="event.stopPropagation()">
+              <button onclick="toggleVisit('${f.id}')">${f.visited ? 'Bekleyene Al' : 'Ziyaret Edildi'}</button>
+              <button onclick="toggleRoute('${f.id}')">${inRoute ? 'Rotadan Çıkar' : 'Rotaya Ekle'}</button>
+              <button onclick="editNote('${f.id}')">Not</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
 
-      // Sekme 2: Akıllı Rota Listesi
-      $('clearRouteBtn').style.display = routeStops.length ? 'inline-flex' : 'none';
-      if (routeStops.length) {
-        let totalKm = 0;
-        let pLat = gps ? gps.lat : routeStops[0].lat;
-        let pLon = gps ? gps.lon : routeStops[0].lon;
-        routeStops.forEach((s, i) => {
-          if (i === 0 && !gps) return;
-          totalKm += haversineKm(pLat, pLon, s.lat, s.lon);
-          pLat = s.lat; pLon = s.lon;
-        });
-        const mins = Math.round((totalKm * 1.25 / 45) * 60);
-        $('routeSummaryText').textContent = `${routeStops.length} durak · Toplam ~${fmtDist(totalKm)} · Tahmini ${mins} dk`;
-      } else {
-        $('routeSummaryText').textContent = 'Rotaya eklenen sahalar burada sıralanır.';
+    function renderRoute() {
+      const listEl = document.getElementById('routeList');
+      const summaryEl = document.getElementById('routeSummary');
+      const points = state.route
+        .map((id) => state.fields.find((f) => xIdMatch(f, id)))
+        .filter((f) => f && !f.visited);
+
+      if (!points.length) {
+        summaryEl.textContent = 'Rota boş. Saha listesinden nokta ekleyin.';
+        listEl.innerHTML = '';
+        routePolyline.setLatLngs([]);
+        return;
       }
 
-      $('routeList').innerHTML = routeStops.length
-        ? routeStops.map((s, idx) => {
-            const isV = visitedSet.has(s.id);
-            const nObj = getNoteObj(s.id);
-            const dist = gps ? fmtDist(haversineKm(gps.lat, gps.lon, s.lat, s.lon)) : `${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}`;
-            return `
-              <div class="stop-card ${isV ? 'done' : ''}">
-                <span class="stop-num">${idx + 1}</span>
-                <div class="stop-body" data-action="focus" data-id="${esc(s.id)}" style="cursor:pointer">
-                  <div class="stop-name">${esc(s.name)}</div>
-                  <div class="stop-sub">${esc(s.file)} · ${dist}${visitedDates[s.id] ? ' · ✓ ' + visitedDates[s.id] : ''}</div>
-                  ${nObj ? `<div style="font-size:11px;color:#fde68a;margin-top:2px">📝 ${esc(nObj.text)}</div>` : ''}
-                </div>
-                <button type="button" class="mini-btn ${nObj ? 'note-on' : ''}" data-action="note" data-id="${esc(s.id)}">📝</button>
-                <button type="button" class="mini-btn ${isV ? 'done-on' : ''}" data-action="visited" data-id="${esc(s.id)}">✓</button>
-                <button type="button" class="mini-btn" style="color:#fda4af" data-action="route-del" data-id="${esc(s.id)}">✕</button>
-              </div>
-            `;
-          }).join('')
-        : '<div style="text-align:center;padding:24px 12px;color:var(--text-dim);font-size:12.5px">Henüz rotaya durak eklenmedi. Sahalar sekmesinden "+ Rota" butonuna dokunun.</div>';
+      let km = 0;
+      let prev = state.userPos || points[0];
+      points.forEach((p, idx) => {
+        if (idx > 0 || state.userPos) km += haversineKm(prev, p);
+        prev = p;
+      });
+      const estMin = Math.round((km / 40) * 60);
+      summaryEl.innerHTML = `<strong>${points.length} nokta</strong> · Yaklaşık düz çizgi mesafe: <strong>${km.toFixed(1)} km</strong> · Tahmini süre: <strong>~${estMin} dk</strong>`;
 
-      // Sekme 3: KMZ Dosyaları Listesi
-      $('kmzList').innerHTML = kmzSources.map(k => `
-        <div class="kmz-card ${activeKmzFilter === k.name ? 'active' : ''}" data-kmz="${esc(k.name)}">
-          <div class="kmz-info">
-            <div class="kmz-name">📄 ${esc(k.name)}</div>
-            <div class="kmz-desc">${esc(k.desc)}</div>
+      listEl.innerHTML = points.map((p, idx) => `
+        <div class="field-item" onclick="focusField('${p.id}')">
+          <div class="field-top">
+            <strong>${idx + 1}. ${escapeHtml(p.name)}</strong>
+            <button onclick="event.stopPropagation();toggleRoute('${p.id}')">Çıkar</button>
           </div>
-          <span class="kmz-count">${k.count} Nokta</span>
+          <small style="color:var(--muted);">${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</small>
+        </div>
+      `).join('');
+
+      routePolyline.setLatLngs(state.showRouteLine ? points.map((p) => [p.lat, p.lng]) : []);
+    }
+
+    function xIdMatch(f, id) { return f.id === id; }
+
+    function renderLayers() {
+      const el = document.getElementById('layersList');
+      if (!state.layers.length) {
+        el.innerHTML = '<div class="field-item" style="cursor:default;color:var(--muted);">Henüz KMZ/KML katmanı yüklenmedi.</div>';
+        return;
+      }
+      el.innerHTML = state.layers.map((l) => `
+        <div class="field-item" style="cursor:default;">
+          <div class="field-top">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" ${l.active ? 'checked' : ''} onchange="toggleLayer('${l.id}', this.checked)" />
+              <strong>${escapeHtml(l.name)}</strong>
+            </label>
+            <span class="badge">${l.count} nokta</span>
+          </div>
+          <small style="color:var(--muted);">${escapeHtml(l.description || '')}</small>
         </div>
       `).join('');
     }
 
-    // Tek Noktadan Güvenli Event Delegation (Tırnak/Özel Karakter Sorunsuz)
-    $('siteList').addEventListener('click', e => {
-      const btn = e.target.closest('[data-action]');
-      if (!btn) return;
-      e.stopPropagation();
-      const act = btn.dataset.action;
-      const id = btn.dataset.id;
-      if (act === 'focus') focusSite(id);
-      else if (act === 'route') toggleRoute(id);
-      else if (act === 'visited') toggleVisited(id);
-      else if (act === 'note') openNote(id);
-      else if (act === 'go') openExternalNav(btn.dataset.lat, btn.dataset.lon);
-    });
-
-    $('routeList').addEventListener('click', e => {
-      const btn = e.target.closest('[data-action]');
-      if (!btn) return;
-      e.stopPropagation();
-      const act = btn.dataset.action;
-      const id = btn.dataset.id;
-      if (act === 'focus') focusSite(id);
-      else if (act === 'visited') toggleVisited(id);
-      else if (act === 'note') openNote(id);
-      else if (act === 'route-del') toggleRoute(id, false);
-    });
-
-    $('kmzList').addEventListener('click', e => {
-      const card = e.target.closest('[data-kmz]');
-      if (!card) return;
-      const name = card.dataset.kmz;
-      activeKmzFilter = (activeKmzFilter === name) ? 'ALL' : name;
-      render();
-      fitAllMarkers();
-      switchTab('sites');
-    });
-
-    function switchTab(tabName) {
-      document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
-      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + tabName));
-      setTimeout(() => { if (map) map.invalidateSize({ pan:false }); }, 360);
+    function toggleLayer(id, active) {
+      const layer = state.layers.find((l) => l.id === id);
+      if (!layer) return;
+      layer.active = active;
+      saveState();
+      renderAll();
     }
 
-    function startLiveGps() {
-      if (!navigator.geolocation) {
-        alert('Tarayıcınız konum servisini desteklemiyor.');
-        return;
-      }
-      $('gpsLabel').textContent = 'Aranıyor...';
-      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    function renderMapMarkers() {
+      markersLayer.clearLayers();
+      const routeSet = new Set(state.route);
+      const visible = getFilteredFields();
 
-      let first = true;
-      watchId = navigator.geolocation.watchPosition(
-        pos => {
-          const acc = Math.round(pos.coords.accuracy || 0);
-          gps = { lat: pos.coords.latitude, lon: pos.coords.longitude, accuracy: acc };
+      visible.forEach((f) => {
+        const color = f.visited ? '#22c55e' : routeSet.has(f.id) ? '#38bdf8' : '#f59e0b';
+        const marker = L.circleMarker([f.lat, f.lng], {
+          radius: state.selectedId === f.id ? 10 : 7,
+          color: '#0f172a',
+          weight: 2,
+          fillColor: color,
+          fillOpacity: 0.92
+        }).addTo(markersLayer);
 
-          const btn = $('gpsBtn');
-          btn.classList.remove('err');
-          btn.classList.add('active');
-          $('gpsLabel').textContent = 'Canlı GPS';
-          $('gpsAcc').style.display = 'inline-block';
-          $('gpsAcc').textContent = `±${acc}m`;
-          $('myLocBtn').style.display = 'inline-flex';
-          $('hudGpsInfo').textContent = `GPS: ${gps.lat.toFixed(5)}, ${gps.lon.toFixed(5)} (±${acc}m)`;
+        marker.bindPopup(`<strong>${escapeHtml(f.name)}</strong><br/>${f.lat.toFixed(5)}, ${f.lng.toFixed(5)}`);
+        marker.on('click', () => {
+          state.selectedId = f.id;
+          renderFields();
+          renderMapMarkers();
+        });
+      });
 
-          if (userLayer) {
-            userLayer.clearLayers();
-            if (acc > 0) {
-              L.circle([gps.lat, gps.lon], { radius: acc, color: '#3b82f6', weight: 1, fillOpacity: 0.14 }).addTo(userLayer);
-            }
-            const icon = L.divIcon({ className: '', html: '<div class="user-gps-marker"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
-            L.marker([gps.lat, gps.lon], { icon, zIndexOffset: 1000 }).bindPopup(`<b>Konumunuz</b><br>Doğruluk: ±${acc} m`).addTo(userLayer);
-          }
-
-          if (first) {
-            first = false;
-            sortByDist = true;
-            $('sortDistBtn').classList.add('active');
-            if (map) map.setView([gps.lat, gps.lon], 14, { animate: true });
-          }
-          render();
-        },
-        err => {
-          const btn = $('gpsBtn');
-          btn.classList.remove('active');
-          btn.classList.add('err');
-          $('gpsLabel').textContent = 'GPS Hatası';
-          $('hudGpsInfo').textContent = 'GPS: Konum izni gerekli';
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
-      );
-    }
-
-    document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.onclick = () => {
-        switchTab(btn.dataset.tab);
-        if (window.innerWidth <= 900) $('sidebar').classList.remove('collapsed');
-        setTimeout(() => { if (map) map.invalidateSize({ pan:false }); }, 360);
-      };
-    });
-
-    // Mobil panel tutamacı: sürükleme yönüne göre aç/kapat.
-    const sheetHandle = $('sheetToggle');
-    const sidebar = $('sidebar');
-    let sheetPointerStartY = null;
-    sheetHandle.addEventListener('pointerdown', e => {
-      sheetPointerStartY = e.clientY;
-      try { sheetHandle.setPointerCapture(e.pointerId); } catch (_) {}
-    });
-    sheetHandle.addEventListener('pointerup', e => {
-      if (sheetPointerStartY === null) return;
-      const delta = e.clientY - sheetPointerStartY;
-      sheetPointerStartY = null;
-      if (Math.abs(delta) > 24) sidebar.classList.toggle('collapsed', delta > 0);
-      else sidebar.classList.toggle('collapsed');
-      setTimeout(() => { if (map) map.invalidateSize({ pan:false }); }, 360);
-    });
-    sheetHandle.addEventListener('pointercancel', () => { sheetPointerStartY = null; });
-    window.addEventListener('resize', () => setTimeout(() => { if (map) map.invalidateSize({ pan:false }); }, 180));
-    $('searchInput').oninput = render;
-
-    $('sortDistBtn').onclick = () => {
-      if (!gps) { startLiveGps(); return; }
-      sortByDist = !sortByDist;
-      $('sortDistBtn').classList.toggle('active', sortByDist);
-      render();
-    };
-
-    document.querySelectorAll('#filterChips .chip').forEach(ch => {
-      ch.onclick = () => {
-        document.querySelectorAll('#filterChips .chip').forEach(x => x.classList.remove('active'));
-        ch.classList.add('active');
-        activeChipFilter = ch.dataset.filter;
-        render();
-      };
-    });
-
-    document.querySelectorAll('#categoryChips .chip').forEach(ch => {
-      ch.onclick = () => {
-        document.querySelectorAll('#categoryChips .chip').forEach(x => x.classList.remove('active'));
-        ch.classList.add('active');
-        activeCategoryFilter = ch.dataset.category;
-        render();
-      };
-    });
-
-    $('gpsBtn').onclick = startLiveGps;
-    $('myLocBtn').onclick = () => {
-      if (gps && map) {
-        if (window.innerWidth <= 900) $('sidebar').classList.add('collapsed');
-        map.invalidateSize();
-        centerOnVisibleMap([gps.lat, gps.lon], 15, true);
-      }
-    };
-    $('fitBoundsBtn').onclick = () => {
-      if (window.innerWidth <= 900) $('sidebar').classList.add('collapsed');
-      setTimeout(fitAllMarkers, 120);
-    };
-
-    $('mapStyleBtn').onclick = () => {
-      const modes = ['dark', 'street', 'sat'];
-      tileMode = modes[(modes.indexOf(tileMode) + 1) % modes.length];
-      const cfg = MAP_THEMES[tileMode];
-      $('mapStage').classList.toggle('map-dark-tiles', !!cfg.darkFilter);
-      if (tileLayer && map) {
-        map.removeLayer(tileLayer);
-        tileLayer = L.tileLayer(cfg.url, { maxZoom: 19, attribution: cfg.attr }).addTo(map);
-      }
-      $('mapStyleBtn').textContent = cfg.label;
-    };
-
-    $('routeLineBtn').onclick = () => {
-      showRouteLine = !showRouteLine;
-      $('routeLineBtn').classList.toggle('active', showRouteLine);
-      render();
-    };
-
-    $('optimizeBtn').onclick = optimizeRoute;
-    $('clearRouteBtn').onclick = () => {
-      routeOrder = []; routeSet.clear(); saveAll(); render();
-    };
-
-    $('startNavBtn').onclick = () => {
-      let stops = routeOrder.map(id => records.find(r => r.id === id)).filter(Boolean);
-      if (!stops.length) { alert('Önce rotaya saha ekleyin.'); return; }
-      if (stops.length > 10) stops = stops.slice(0, 10);
-      const origin = gps ? `${gps.lat},${gps.lon}` : `${stops[0].lat},${stops[0].lon}`;
-      if (!gps && stops.length === 1) { openExternalNav(stops[0].lat, stops[0].lon); return; }
-      const dest = stops[stops.length - 1];
-      const waypoints = stops.slice(gps ? 0 : 1, -1).map(s => `${s.lat},${s.lon}`).join('|');
-      let url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${dest.lat},${dest.lon}&travelmode=driving`;
-      if (waypoints) url += `&waypoints=${encodeURIComponent(waypoints)}`;
-      window.open(url, '_blank', 'noopener');
-    };
-
-    $('showAllFilesBtn').onclick = () => {
-      activeKmzFilter = 'ALL';
-      render();
-      fitAllMarkers();
-    };
-
-    $('kmzUploadBtn').onclick = () => $('kmzUploadInput').click();
-    $('kmzUploadInput').onchange = async e => {
-      const list = e.target.files;
-      if (!list || !list.length) return;
-      const savedCustom = loadArr(STORE_CUSTOM_KMZ);
-      for (const f of list) {
-        try {
-          const xml = /\.kml$/i.test(f.name) ? await f.text() : await extractKmlFromKmz(await f.arrayBuffer());
-          const parsed = parseKml(xml, f.name);
-          records = records.filter(r => r.file !== f.name);
-          kmzSources = kmzSources.filter(k => k.name !== f.name);
-          records.push(...parsed);
-          kmzSources.push({ name: f.name, desc: 'Cihazdan Yüklenen Katman', count: parsed.length });
-          const idx = savedCustom.findIndex(x => x.name === f.name);
-          if (idx >= 0) savedCustom[idx] = { name: f.name, records: parsed };
-          else savedCustom.push({ name: f.name, records: parsed });
-        } catch (err) {
-          alert(f.name + ' okunamadı: ' + err.message);
+      if (state.userPos) {
+        const pos = [state.userPos.lat, state.userPos.lng];
+        if (!userMarker) {
+          userMarker = L.circleMarker(pos, { radius: 8, color: '#fff', fillColor: '#6366f1', fillOpacity: 1 }).addTo(map);
+        } else {
+          userMarker.setLatLng(pos);
         }
       }
-      try { localStorage.setItem(STORE_CUSTOM_KMZ, JSON.stringify(savedCustom)); } catch (_) {}
-      saveAll();
-      render();
-      fitAllMarkers();
-      e.target.value = '';
-    };
+    }
 
-    $('exportJsonBtn').onclick = () => {
-      const data = { exportedAt: new Date().toISOString(), routeOrder, visited: [...visitedSet], visitedDates, notesMap };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `duka-saha-yedek-${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-    };
+    function renderAll() {
+      renderStats();
+      renderFields();
+      renderRoute();
+      renderLayers();
+      renderMapMarkers();
+    }
 
-    $('importJsonBtn').onclick = () => $('importJsonInput').click();
-    $('importJsonInput').onchange = e => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const d = JSON.parse(r.result);
-          if (Array.isArray(d.routeOrder)) { routeOrder = d.routeOrder; routeSet = new Set(routeOrder); }
-          if (Array.isArray(d.visited)) visitedSet = new Set(d.visited);
-          if (d.visitedDates) visitedDates = d.visitedDates;
-          if (d.notesMap) notesMap = d.notesMap;
-          saveAll();
-          render();
-          alert('Saha kayıtları ve notlar başarıyla geri yüklendi.');
-        } catch (err) { alert('Geçersiz yedek dosyası.'); }
-      };
-      r.readAsText(f);
-      e.target.value = '';
-    };
+    function escapeHtml(s = '') {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
 
-    // Hızlı Not Etiketleri
-    document.querySelectorAll('.q-tag').forEach(btn => {
-      btn.onclick = () => {
-        const cur = $('noteInput').value.trim();
-        const tag = btn.dataset.tag;
-        $('noteInput').value = cur ? `${cur}
-${tag}` : tag;
-        $('noteInput').focus();
-      };
+    document.getElementById('gpsBtn').addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        toast('Tarayıcı GPS desteklemiyor.', true);
+        return;
+      }
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+        document.getElementById('gpsBtn').textContent = 'GPS Başlat';
+        document.getElementById('gpsStatus').textContent = 'GPS: Durduruldu';
+        return;
+      }
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          state.userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy };
+          document.getElementById('gpsStatus').textContent = `GPS: ±${Math.round(pos.coords.accuracy)} m`;
+          document.getElementById('gpsBtn').textContent = 'GPS Durdur';
+          renderFields();
+          renderRoute();
+          renderMapMarkers();
+        },
+        (err) => toast('GPS hatası: ' + err.message, true),
+        { enableHighAccuracy: true, maximumAge: 5000 }
+      );
     });
 
-    $('noteSaveBtn').onclick = () => {
-      if (!editingId) return;
-      const txt = $('noteInput').value.trim();
-      if (txt) {
-        notesMap[editingId] = {
-          text: txt,
-          updatedAt: new Date().toLocaleString('tr-TR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' })
-        };
-      } else {
-        delete notesMap[editingId];
-      }
-      saveAll();
-      $('noteModal').classList.remove('open');
-      render();
-    };
-    $('noteDeleteBtn').onclick = () => {
-      if (!editingId) return;
-      delete notesMap[editingId];
-      saveAll();
-      $('noteModal').classList.remove('open');
-      render();
-    };
-    $('noteCancelBtn').onclick = () => $('noteModal').classList.remove('open');
-    $('noteCloseX').onclick = () => $('noteModal').classList.remove('open');
-    $('noteModal').onclick = e => { if (e.target === $('noteModal')) $('noteModal').classList.remove('open'); };
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        layers: state.layers,
+        fields: state.fields,
+        route: state.route
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `sahanav-yedek-${Date.now()}.json`;
+      a.click();
+    });
 
-    // Harita & Veri Başlatma
-    (async () => {
-      const authenticated = await authenticateAndLoadCloud();
-      if (!authenticated) return;
-      map = L.map('map', { zoomControl: true }).setView([37.0662, 37.3833], 11);
-      const cfg = MAP_THEMES[tileMode];
-      tileLayer = L.tileLayer(cfg.url, { maxZoom: 19, attribution: cfg.attr }).addTo(map);
-      routeLayer = L.layerGroup().addTo(map);
-      markerLayer = L.layerGroup().addTo(map);
-      userLayer = L.layerGroup().addTo(map);
-      await initDatabase();
-      // Panel/harita ölçüleri değiştiğinde Leaflet haritasını yeniden ölç.
-      if (window.ResizeObserver) {
-        const mapResizeObserver = new ResizeObserver(() => { if (map) map.invalidateSize({ pan:false }); });
-        mapResizeObserver.observe($('mapStage'));
-        mapResizeObserver.observe($('sidebar'));
+    document.getElementById('importInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!Array.isArray(data.fields)) throw new Error('Geçersiz yedek formatı.');
+        const mapByUid = new Map(state.fields.map((f) => [f.uid, f]));
+        data.fields.forEach((f) => mapByUid.set(f.uid, { ...mapByUid.get(f.uid), ...f }));
+        state.fields = [...mapByUid.values()];
+        if (Array.isArray(data.route)) state.route = [...new Set([...state.route, ...data.route])];
+        saveState();
+        renderAll();
+        toast('Yedek mevcut kayıtlar korunarak geri yüklendi.');
+      } catch (err) {
+        toast('Geri yükleme hatası: ' + err.message, true);
       }
-      setTimeout(() => { if (map) map.invalidateSize({ pan:false }); }, 100);
-    })();
+      e.target.value = '';
+    });
 
-    // Toplam 3 saniye: isim görünür, son bölümde metin animasyonla değiştirilir.
-    window.addEventListener('load', () => {
-      const loader = $('appLoader');
-      const caption = $('loaderCaption');
-      setTimeout(() => {
-        caption.classList.add('changing');
-        setTimeout(() => {
-          caption.innerHTML = '<span>Sayfa açılıyor</span>';
-          caption.classList.remove('changing');
-        }, 350);
-      }, 2200);
-      setTimeout(() => {
-        loader.classList.add('is-hidden');
-        setTimeout(() => loader.remove(), 650);
-      }, 3000);
-    }, { once:true });
+    document.getElementById('teamLoginBtn').addEventListener('click', () => {
+      const url = document.getElementById('sbUrl').value.trim();
+      const anon = document.getElementById('sbAnon').value.trim();
+      const pass = document.getElementById('teamPass').value.trim();
+      if (!url || !anon || !pass) {
+        toast('URL, anon anahtar ve ekip şifresi gerekli.', true);
+        return;
+      }
+      state.cloud.url = url;
+      state.cloud.anon = anon;
+      state.cloud.loggedIn = true;
+      document.getElementById('cloudStatus').textContent = 'Durum: Ekip oturumu hazır (RLS doğrulaması sunucuda yapılır)';
+      saveState();
+      toast('Ekip oturumu kaydedildi.');
+    });
+
+    async function syncSupabase(mode) {
+      if (!state.cloud.url || !state.cloud.anon) {
+        toast('Önce Supabase URL ve anon anahtar girin.', true);
+        return;
+      }
+      const endpoint = `${state.cloud.url.replace(/\/$/, '')}/rest/v1/saha_kayitlari`;
+      try {
+        if (mode === 'pull') {
+          const res = await fetch(`${endpoint}?select=*`, {
+            headers: { apikey: state.cloud.anon, Authorization: `Bearer ${state.cloud.anon}` }
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const rows = await res.json();
+          if (Array.isArray(rows)) {
+            const byUid = new Map(state.fields.map((f) => [f.uid, f]));
+            rows.forEach((r) => { if (r.uid) byUid.set(r.uid, { ...byUid.get(r.uid), ...r }); });
+            state.fields = [...byUid.values()];
+            saveState();
+            renderAll();
+            toast(`Buluttan ${rows.length} kayıt senkronize edildi.`);
+          }
+        } else {
+          const res = await fetch(`${endpoint}?on_conflict=uid`, {
+            method: 'POST',
+            headers: {
+              apikey: state.cloud.anon,
+              Authorization: `Bearer ${state.cloud.anon}`,
+              'Content-Type': 'application/json',
+              Prefer: 'resolution=merge-duplicates'
+            },
+            body: JSON.stringify(state.fields)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          toast('Yerel saha kayıtları buluta yüklendi.');
+        }
+      } catch (err) {
+        toast('Bulut senkronizasyonu başarısız (yerel veriler güvende): ' + err.message, true);
+      }
+    }
+
+    document.getElementById('syncPullBtn').addEventListener('click', () => syncSupabase('pull'));
+    document.getElementById('syncPushBtn').addEventListener('click', () => syncSupabase('push'));
+
+    document.querySelectorAll('.tabs button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tabs button').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    document.getElementById('kmzInput').addEventListener('change', (e) => { handleFiles(e.target.files); e.target.value = ''; });
+    document.getElementById('searchInput').addEventListener('input', (e) => { state.filters.search = e.target.value; renderFields(); renderMapMarkers(); });
+    document.getElementById('statusFilter').addEventListener('change', (e) => { state.filters.status = e.target.value; renderFields(); renderMapMarkers(); });
+    document.getElementById('categoryFilter').addEventListener('change', (e) => { state.filters.category = e.target.value; renderFields(); renderMapMarkers(); });
+    document.getElementById('sortSelect').addEventListener('change', (e) => { state.filters.sort = e.target.value; renderFields(); });
+    document.getElementById('themeBtn').addEventListener('click', () => { state.darkMap = !state.darkMap; applyMapTheme(); saveState(); });
+    document.getElementById('optimizeBtn').addEventListener('click', optimizeRoute);
+    document.getElementById('navBtn').addEventListener('click', openGoogleMapsNavigation);
+    document.getElementById('toggleLineBtn').addEventListener('click', (e) => {
+      state.showRouteLine = !state.showRouteLine;
+      e.target.textContent = `Rota Çizgisi: ${state.showRouteLine ? 'Açık' : 'Kapalı'}`;
+      renderRoute();
+    });
+    document.getElementById('clearRouteBtn').addEventListener('click', () => { state.route = []; saveState(); renderAll(); });
+
+    document.getElementById('demoLoadBtn').addEventListener('click', () => {
+      const sampleKml = `<?xml version="1.0" encoding="UTF-8"?>
+      <kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ornek-saha.kml</name>
+        <Placemark id="1"><name>1. Ekip - Merkez Saha</name><description>Ana kontrol noktası</description><coordinates>37.3833,37.0662,0</coordinates></Placemark>
+        <Placemark id="2"><name>2. Ekip - Kuzey Hat</name><description>Saha notu testi</description><coordinates>37.4120,37.0950,0</coordinates></Placemark>
+        <Placemark id="3"><name>PTS noktaları - İstasyon A</name><description>Geçiş noktası</description><coordinates>37.3410,37.0410,0</coordinates></Placemark>
+      </Document></kml>`;
+      handleFiles([new File([sampleKml], 'ornek-saha.kml', { type: 'application/vnd.google-earth.kml+xml' })]);
+    });
+
+    loadState();
+    document.getElementById('sbUrl').value = state.cloud.url || '';
+    initMap();
+    renderAll();
+    document.querySelectorAll('#reportChecklist input').forEach((el) => el.addEventListener('change', refreshVisitReportPreview));
+    $('reportCustom').addEventListener('input', refreshVisitReportPreview);
+    $('reportNoBtn').addEventListener('click', closeVisitReport);
+    $('reportWhatsAppBtn').addEventListener('click', shareVisitReport);
+    $('reportCopyBtn').addEventListener('click', async () => {
+      const message = buildVisitReport();
+      if (!message) return toast('Rapor boş.', true);
+      try { await navigator.clipboard.writeText(message); toast('Rapor kopyalandı.'); }
+      catch { $('reportPreview').textContent = message; toast('Metni seçip kopyalayabilirsiniz.'); }
+    });
+    $('reportBackdrop').addEventListener('click', (event) => {
+      if (event.target === $('reportBackdrop')) closeVisitReport();
+    });
+
+    setTimeout(() => document.getElementById('splash').classList.add('hidden'), 650);
   </script>
 </body>
 </html>
