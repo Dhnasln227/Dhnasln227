@@ -918,7 +918,86 @@ button:focus-visible{outline:2px solid #d5d7ff;outline-offset:2px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
-  </style>
+  
+/* ── Material 3 Expressive refinement · Duka 2026 ── */
+:root{
+  --bg-void:#101114!important;
+  --bg-panel:#191a1f!important;
+  --bg-card:#222329!important;
+  --bg-card-hover:#2b2c33!important;
+  --border:rgba(220,220,245,.09)!important;
+  --border-glow:rgba(196,181,253,.26)!important;
+  --text-main:#f4f1fa!important;
+  --text-dim:#aaa7b4!important;
+  --primary:#c8bfff!important;
+  --primary-bright:#ded6ff!important;
+  --cyan:#a8c7fa!important;
+  --emerald:#b6e5cb!important;
+  --emerald-light:#d0f1df!important;
+  --radius-xl:28px;
+}
+html,body{background:var(--bg-void)!important;color:var(--text-main);font-family:Inter,"Roboto",system-ui,-apple-system,sans-serif;letter-spacing:-.012em}
+button,input,select,textarea{font:inherit}
+button{transition:background .18s ease,transform .18s ease,border-color .18s ease; -webkit-tap-highlight-color:transparent}
+button:active,.mini-btn:active,.nav-tab:active{transform:scale(.975)}
+.shell{background:var(--bg-void)!important;gap:0!important}
+.sidebar{background:var(--bg-panel)!important;border:1px solid var(--border)!important;border-radius:30px 30px 0 0!important;box-shadow:0 -18px 50px rgba(0,0,0,.28)!important;backdrop-filter:blur(24px)}
+.sb-header{padding:20px 20px 16px!important;background:linear-gradient(145deg,#24252c,#191a1f)!important;border-bottom:1px solid var(--border)!important}
+.brand{gap:14px!important}
+.brand-logo{width:54px!important;height:54px!important;object-fit:contain!important;border-radius:16px!important}
+.brand-title{font-size:20px!important;font-weight:750!important;letter-spacing:-.04em!important}
+.brand-sub{font-size:12px!important;color:var(--text-dim)!important}
+.gps-btn{background:#33313d!important;border:1px solid rgba(205,194,255,.15)!important;border-radius:100px!important;padding:12px 16px!important;font-weight:650!important}
+.gps-btn:hover{background:#403b50!important}
+.stats-strip{gap:8px!important;padding:12px 16px!important;background:#191a1f!important}
+.stat-box{background:#24252c!important;border:1px solid rgba(255,255,255,.035)!important;border-radius:20px!important;padding:13px 8px!important;box-shadow:none!important}
+.stat-val{font-size:22px!important;font-weight:760!important}
+.stat-lbl{font-size:10px!important;letter-spacing:.09em!important;text-transform:uppercase!important;color:var(--text-dim)!important}
+.nav-tabs{gap:6px!important;padding:10px 12px!important;background:#191a1f!important;border-bottom:1px solid var(--border)!important}
+.nav-tab{border:1px solid transparent!important;border-radius:100px!important;padding:12px 14px!important;color:#b5b2bf!important;background:transparent!important;font-weight:600!important}
+.nav-tab.active{background:#d0c7ff!important;color:#292536!important;border-color:transparent!important;box-shadow:0 2px 12px rgba(200,191,255,.12)!important}
+.pill-cnt{background:rgba(30,29,40,.12)!important;color:inherit!important}
+.sb-content{padding:16px!important}
+.search-box{background:#25262d!important;border:1px solid rgba(255,255,255,.055)!important;border-radius:100px!important;padding:4px 8px 4px 14px!important}
+.search-input{color:var(--text-main)!important}
+.sort-toggle{border-radius:100px!important;background:#292a31!important;border:1px solid var(--border)!important}
+.chips-scroll{gap:8px!important;padding:8px 0 12px!important}
+.chip{background:#25262d!important;border:1px solid rgba(255,255,255,.045)!important;border-radius:100px!important;padding:10px 14px!important;color:#c4c1cc!important;font-size:12px!important;font-weight:600!important}
+.chip.active{background:#d0c7ff!important;color:#292536!important;border-color:transparent!important}
+.site-list{gap:12px!important}
+.site-card{background:#222329!important;border:1px solid rgba(255,255,255,.075)!important;border-radius:24px!important;padding:18px!important;box-shadow:0 5px 18px rgba(0,0,0,.10)!important}
+.site-card:hover{background:#282930!important;border-color:rgba(205,194,255,.22)!important}
+.sc-title{font-size:18px!important;font-weight:760!important;letter-spacing:-.025em!important}
+.sc-meta,.sc-dist{color:#aaa7b4!important}
+.sc-badge{border-radius:100px!important}
+.sc-note-box{background:#333139!important;border:1px solid rgba(255,255,255,.06)!important;border-left:3px solid #d0b87b!important;border-radius:18px!important;padding:14px!important}
+.sc-note-text{line-height:1.5!important;color:#e5d9c2!important}
+.sc-note-meta{color:#d0b87b!important}
+.sc-actions{gap:8px!important;padding-top:12px!important}
+.mini-btn{border-radius:100px!important;padding:11px 14px!important;font-weight:650!important;border:1px solid rgba(255,255,255,.06)!important}
+.nav-go{background:#d0c7ff!important;color:#292536!important;border-radius:100px!important;font-weight:750!important}
+.route-banner,.stop-card,.kmz-card,.progress-card{background:#222329!important;border:1px solid var(--border)!important;border-radius:24px!important;box-shadow:none!important}
+.map-stage{background:#141519!important}
+.map-floating-bar{border-radius:100px!important;background:rgba(25,26,31,.88)!important;border:1px solid rgba(255,255,255,.10)!important;box-shadow:0 8px 28px rgba(0,0,0,.25)!important;backdrop-filter:blur(18px)!important}
+.leaflet-control-zoom a{background:#25262d!important;color:#f4f1fa!important;border:1px solid var(--border)!important}
+.leaflet-control-attribution{background:rgba(16,17,20,.7)!important;color:#aaa7b4!important}
+input:focus,textarea:focus,select:focus{outline:2px solid rgba(208,199,255,.45)!important;outline-offset:1px}
+@media(max-width:600px){
+ .sidebar{border-radius:28px 28px 0 0!important}
+ .sb-header{padding:16px 16px 13px!important}
+ .brand-logo{width:48px!important;height:48px!important}
+ .brand-title{font-size:18px!important}
+ .gps-btn{padding:10px 13px!important;font-size:12px!important}
+ .stats-strip{padding:10px 12px!important;gap:7px!important}
+ .stat-box{border-radius:18px!important;padding:12px 5px!important}
+ .stat-val{font-size:20px!important}
+ .nav-tab{padding:11px 12px!important;font-size:12px!important}
+ .sb-content{padding:12px!important}
+ .site-card{padding:16px!important;border-radius:22px!important}
+ .sc-actions{display:flex!important;flex-wrap:wrap!important}
+ .mini-btn{font-size:12px!important}
+}
+</style>
 </head>
 <body>
   <div class="cloud-auth-overlay" id="cloudAuthOverlay">
