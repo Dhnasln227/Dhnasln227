@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#060911">
+  <meta name="theme-color" content="#000000">
   <title>Rota</title>
   <link rel="icon" href="./logo1.png">
   <link rel="apple-touch-icon" href="./logo1.png">
@@ -881,6 +881,123 @@ hr{border-color:#393940}
       .float-btn{padding:7px 9px;font-size:10.5px}
       .map-bottom-hud{display:none}
     }
+  
+    /* ZİFİRİ KARANLIK TEMA — bu projeye özel son katman */
+    :root {
+      color-scheme: dark;
+      --bg-void: #000000;
+      --bg-panel: #050505;
+      --bg-card: #090909;
+      --bg-card-hover: #111111;
+      --border: rgba(255,255,255,.09);
+      --border-glow: rgba(120,190,255,.30);
+      --text-main: #f5f5f5;
+      --text-dim: #929292;
+      --primary: #8ab4f8;
+      --primary-bright: #b7d2ff;
+      --cyan: #8bdcff;
+      --emerald: #65c99b;
+      --emerald-light: #75ddb0;
+      --amber: #e8b85d;
+      --rose: #ff7888;
+    }
+    html, body, .shell, .map-stage { background: #000 !important; color: #f5f5f5; }
+    .sidebar {
+      background: #030303 !important;
+      border-color: #171717 !important;
+      box-shadow: 10px 0 38px rgba(0,0,0,.85) !important;
+      backdrop-filter: none !important;
+    }
+    .sb-header, .stats-strip, .nav-tabs {
+      background: #030303 !important;
+      border-color: #181818 !important;
+    }
+    .stat-box, .site-card, .stop-card, .kmz-card, .progress-card {
+      background: #090909 !important;
+      border-color: #1b1b1b !important;
+      box-shadow: none !important;
+    }
+    .site-card:hover, .kmz-card:hover, .stop-card:hover {
+      background: #101010 !important;
+      border-color: #303030 !important;
+    }
+    .site-card.is-route { background: #171108 !important; border-color: #55401a !important; }
+    .site-card.is-visited, .stop-card.done { background: #07130d !important; border-color: #17432d !important; }
+    .nav-tab { background: transparent !important; color: #929292 !important; }
+    .nav-tab.active {
+      background: #111 !important;
+      color: #fff !important;
+      border-color: #333 !important;
+    }
+    .search-input, input, select, textarea, .modal-textarea {
+      background: #080808 !important;
+      color: #f5f5f5 !important;
+      border-color: #242424 !important;
+      box-shadow: none;
+    }
+    .search-input:focus, input:focus, select:focus, textarea:focus, .modal-textarea:focus {
+      border-color: #6f91bd !important;
+      box-shadow: 0 0 0 2px rgba(138,180,248,.10) !important;
+    }
+    button, .mini-btn, .chip, .q-tag, .float-btn, .btn-action, .sort-toggle {
+      box-shadow: none !important;
+    }
+    .chip, .mini-btn, .q-tag, .sort-toggle, .float-btn, .btn-action {
+      background: #0b0b0b !important;
+      color: #dedede !important;
+      border-color: #242424 !important;
+    }
+    .chip.active, .float-btn.active {
+      background: #171717 !important;
+      color: #fff !important;
+      border-color: #555 !important;
+    }
+    .btn-action.primary, .mini-btn.nav-go {
+      background: #17202b !important;
+      color: #d9e8ff !important;
+      border-color: #34465d !important;
+    }
+    .route-banner {
+      background: linear-gradient(135deg,#0b1018,#050505) !important;
+      border-color: #202a38 !important;
+    }
+    .map-floating-bar .float-btn, .hud-pill {
+      background: rgba(3,3,3,.94) !important;
+      border-color: #242424 !important;
+      color: #e5e5e5 !important;
+      backdrop-filter: blur(12px);
+    }
+    .leaflet-control-zoom a {
+      background: #080808 !important;
+      color: #eee !important;
+      border-color: #242424 !important;
+    }
+    .leaflet-control-attribution {
+      background: rgba(0,0,0,.88) !important;
+      color: #777 !important;
+    }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background: #080808 !important;
+      color: #f5f5f5 !important;
+      border-color: #292929 !important;
+    }
+    .modal-bg { background: rgba(0,0,0,.92) !important; }
+    .modal-box {
+      background: #070707 !important;
+      border-color: #292929 !important;
+      box-shadow: 0 24px 80px #000 !important;
+    }
+    .app-loader { background: #000 !important; }
+    .loader-caption { color: #aaa !important; text-shadow: none !important; }
+    ::-webkit-scrollbar-thumb { background: #292929 !important; }
+    @media (max-width:900px) {
+      .sidebar {
+        background: #030303 !important;
+        border-top-color: #1b1b1b !important;
+        box-shadow: 0 -12px 40px rgba(0,0,0,.9) !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1061,11 +1178,11 @@ hr{border-color:#393940}
   <script>
     const $ = id => document.getElementById(id);
 
-    const STORE_ROUTE = 'duka_v3_route';
-    const STORE_VISITED = 'duka_v3_visited';
-    const STORE_DATES = 'duka_v3_dates';
-    const STORE_NOTES = 'duka_v3_notes';
-    const STORE_CUSTOM_KMZ = 'duka_v3_custom_kmz';
+    const STORE_ROUTE = 'duka_navigasyon_dark_v1_route';
+    const STORE_VISITED = 'duka_navigasyon_dark_v1_visited';
+    const STORE_DATES = 'duka_navigasyon_dark_v1_dates';
+    const STORE_NOTES = 'duka_navigasyon_dark_v1_notes';
+    const STORE_CUSTOM_KMZ = 'duka_navigasyon_dark_v1_custom_kmz';
 
     // 138 NOKTA katmanını farklı alfabelerdeki benzer harflerle yazılsa da tanı.
     function isRemoved138Layer(name) {
