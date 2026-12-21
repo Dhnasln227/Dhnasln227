@@ -1047,7 +1047,7 @@ hr{border-color:#393940}
         <div class="tab-pane active" id="pane-sites">
           <div class="search-box">
             <span class="search-ico">🔍</span>
-            <input type="search" class="search-input" id="searchInput" placeholder="Saha adı, koordinat veya not ara...">
+            <input type="search" class="search-input" id="searchInput" placeholder="Saha adı veya koordinat ara...">
             <button type="button" class="sort-toggle" id="sortDistBtn" title="GPS mesafesine göre sırala">⇅ Mesafe</button>
           </div>
 
@@ -1056,15 +1056,8 @@ hr{border-color:#393940}
             <button type="button" class="chip" data-filter="UNVISITED">⏳ Bekleyen</button>
             <button type="button" class="chip" data-filter="VISITED">✅ Gidildi</button>
             <button type="button" class="chip" data-filter="ROUTE">📌 Rotada</button>
-            <button type="button" class="chip" data-filter="NOTED">📝 Notlu (<span id="notedCntBadge">0</span>)</button>
           </div>
 
-          <div class="chips-scroll" id="categoryChips" style="margin-top:8px">
-            <button type="button" class="chip active" data-category="ALL">Tüm Gruplar</button>
-            <button type="button" class="chip" data-category="TEAM1">1. Ekip · Tuncay - Duhan</button>
-            <button type="button" class="chip" data-category="TEAM2">2. Ekip · Samet - Mustafa</button>
-            <button type="button" class="chip" data-category="PTS">PTS Noktaları</button>
-          </div>
 
           <div class="site-list" id="siteList"></div>
         </div>
@@ -1136,42 +1129,10 @@ hr{border-color:#393940}
           <span><i class="leg-dot" style="background:#3b82f6"></i>Bekleyen</span>
           <span><i class="leg-dot" style="background:#f59e0b"></i>Rotada</span>
           <span><i class="leg-dot" style="background:#10b981"></i>Gidildi</span>
-          <span><i class="leg-dot" style="background:#a855f7"></i>Notlu</span>
         </div>
         <div class="hud-pill" id="hudGpsInfo">GPS: Konum bekleniyor</div>
       </div>
     </main>
-  </div>
-
-  <!-- Gelişmiş Saha Notu Ekleme / Düzenleme Modalı -->
-  <div class="modal-bg" id="noteModal">
-    <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-        <div>
-          <strong style="font-size:15.5px;display:block;color:#fff" id="noteTitle">Saha Notu</strong>
-          <span style="font-size:11.5px;color:var(--text-dim)" id="noteSub"></span>
-        </div>
-        <button type="button" class="mini-btn" id="noteCloseX">✕</button>
-      </div>
-
-      <div class="quick-tags">
-        <button type="button" class="q-tag" data-tag="⚡ Enerji sorunu">+ Enerji sorunu</button>
-        <button type="button" class="q-tag" data-tag="🎥 Kamera açı ayarı">+ Kamera açı ayarı</button>
-        <button type="button" class="q-tag" data-tag="🔀 Switch IP yapılandırma hatası">+ Switch IP yapılandırma hatası</button>
-        <button type="button" class="q-tag" data-tag="📷 Kamera IP yapılandırma hatası">+ Kamera IP yapılandırma hatası</button>
-        <button type="button" class="q-tag" data-tag="🧵 Saha fiber hatası">+ Saha fiber hatası</button>
-      </div>
-
-      <textarea class="modal-textarea" id="noteInput" placeholder="Bu saha için arıza, malzeme, direk numarası veya saha notunuzu yazın..."></textarea>
-
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px">
-        <button type="button" class="mini-btn" id="noteDeleteBtn" style="color:#fda4af;border-color:rgba(244,63,94,0.4)">🗑 Notu Sil</button>
-        <div style="display:flex;gap:8px;margin-left:auto">
-          <button type="button" class="mini-btn" id="noteCancelBtn">İptal</button>
-          <button type="button" class="mini-btn nav-go" id="noteSaveBtn" style="padding:7px 14px;font-size:12px">💾 Notu Kaydet</button>
-        </div>
-      </div>
-    </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -1181,7 +1142,6 @@ hr{border-color:#393940}
     const STORE_ROUTE = 'duka_navigasyon_dark_v1_route';
     const STORE_VISITED = 'duka_navigasyon_dark_v1_visited';
     const STORE_DATES = 'duka_navigasyon_dark_v1_dates';
-    const STORE_NOTES = 'duka_navigasyon_dark_v1_notes';
     const STORE_CUSTOM_KMZ = 'duka_navigasyon_dark_v1_custom_kmz';
 
     // 138 NOKTA katmanını farklı alfabelerdeki benzer harflerle yazılsa da tanı.
@@ -1202,16 +1162,13 @@ hr{border-color:#393940}
     routeOrder = routeOrder.filter(id => !visitedSet.has(id));
     routeSet = new Set(routeOrder);
     let visitedDates = loadObj(STORE_DATES);
-    let notesMap = loadObj(STORE_NOTES);
 
     let activeKmzFilter = 'ALL';
     let activeChipFilter = 'ALL';
-    let activeCategoryFilter = 'ALL';
     let sortByDist = false;
     let showRouteLine = true;
     let gps = null;
     let watchId = null;
-    let editingId = null;
 
     let map, tileLayer, markerLayer, routeLayer, userLayer;
     let markersMap = new Map();
@@ -1255,7 +1212,6 @@ hr{border-color:#393940}
         localStorage.setItem(STORE_ROUTE, JSON.stringify(routeOrder));
         localStorage.setItem(STORE_VISITED, JSON.stringify([...visitedSet]));
         localStorage.setItem(STORE_DATES, JSON.stringify(visitedDates));
-        localStorage.setItem(STORE_NOTES, JSON.stringify(notesMap));
       } catch (err) {
         console.warn('Yerel kayıt yapılamadı:', err);
         $('statusMsg') && ($('statusMsg').textContent = 'Yerel depolama alanı dolu olabilir. KMZ/JSON yedeği alın.');
@@ -1265,15 +1221,6 @@ hr{border-color:#393940}
     // HTML & Attribute içinde tırnak/özel karakter kaynaklı kırılmayı tamamen önleyen güvenli kaçış
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-    }
-
-    // Not verisini geriye dönük uyumlu okuma (hem düz string hem {text, updatedAt} destekler)
-    function getNoteObj(id) {
-      const raw = notesMap[id];
-      if (!raw) return null;
-      if (typeof raw === 'string') return { text: raw, updatedAt: '' };
-      if (typeof raw === 'object' && raw.text) return raw;
-      return null;
     }
 
     function stripHtml(html) {
@@ -1377,29 +1324,15 @@ hr{border-color:#393940}
         : 'Henüz KMZ/KML yüklenmedi. Başlamak için cihazınızdan bir dosya ekleyin.';
     }
 
-    // JSON yedeğindeki gidilmiş sahalar gruplandırma dışında tutuldu.
-    // Kalan sahalar koordinat yakınlığına göre iki kümeye ayrıldı.
-    function getPointCategory(name) {
-      const n = String(name || '').trim().toUpperCase();
-      if (['PTS-1','PTS-2','PTS-3'].includes(n)) return 'PTS';
-      if (['612','605','601','598'].includes(n)) return 'TEAM1';
-      if (['616','599','597','591','590'].includes(n)) return 'TEAM2';
-      return 'VISITED';
-    }
-
     function getVisibleRecords() {
       const q = $('searchInput').value.toLocaleLowerCase('tr').trim();
       const list = records.filter(r => {
         if (activeKmzFilter !== 'ALL' && r.file !== activeKmzFilter) return false;
-        if (activeCategoryFilter !== 'ALL' && getPointCategory(r.name) !== activeCategoryFilter) return false;
         if (activeChipFilter === 'VISITED' && !visitedSet.has(r.id)) return false;
         if (activeChipFilter === 'UNVISITED' && visitedSet.has(r.id)) return false;
         if (activeChipFilter === 'ROUTE' && !routeSet.has(r.id)) return false;
-        if (activeChipFilter === 'NOTED' && !getNoteObj(r.id)) return false;
         if (!q) return true;
-        const nObj = getNoteObj(r.id);
-        const noteTxt = nObj ? nObj.text : '';
-        const hay = `${r.name} ${r.file} ${r.desc} ${noteTxt} ${r.lat.toFixed(5)},${r.lon.toFixed(5)}`.toLocaleLowerCase('tr');
+        const hay = `${r.name} ${r.file} ${r.desc} ${r.lat.toFixed(5)},${r.lon.toFixed(5)}`.toLocaleLowerCase('tr');
         return hay.includes(q);
       });
 
@@ -1560,20 +1493,6 @@ hr{border-color:#393940}
       if (requestId === distanceRequestId) render();
     }
 
-    function openNote(id) {
-      const r = records.find(x => x.id === id);
-      if (!r) return;
-      editingId = id;
-      const existing = getNoteObj(id);
-      $('noteTitle').textContent = `📝 ${r.name} · Saha Notu`;
-      $('noteSub').textContent = `${r.file} · ${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}`;
-      $('noteInput').value = existing ? existing.text : '';
-      $('noteDeleteBtn').style.display = existing ? 'inline-flex' : 'none';
-      $('noteModal').classList.add('open');
-      setTimeout(() => $('noteInput').focus(), 40);
-    }
-
-    // Akıllı Tümünü Sığdır: Yalnızca saha noktalarını merkezler (uzak GPS veya alt çekmece kaymasını telafi eder)
     function fitAllMarkers() {
       if (!map) return;
       map.invalidateSize();
@@ -1596,7 +1515,6 @@ hr{border-color:#393940}
       const visible = getVisibleRecords();
       const routeStops = routeOrder.filter(id => !visitedSet.has(id)).map(id => records.find(r => r.id === id)).filter(Boolean);
       const doneCount = records.filter(r => visitedSet.has(r.id)).length;
-      const notedCount = records.filter(r => !!getNoteObj(r.id)).length;
 
       $('kpiFiles').textContent = kmzSources.length;
       $('kpiTotal').textContent = records.length;
@@ -1604,7 +1522,6 @@ hr{border-color:#393940}
       $('kpiDone').textContent = doneCount;
       $('tabSitesCnt').textContent = visible.length;
       $('tabRouteCnt').textContent = routeStops.length;
-      $('notedCntBadge').textContent = notedCount;
 
       const pct = records.length ? Math.round((doneCount / records.length) * 100) : 0;
       $('progressLabel').textContent = `%${pct} (${doneCount}/${records.length})`;
@@ -1616,11 +1533,10 @@ hr{border-color:#393940}
         visible.forEach(r => {
           const isR = routeSet.has(r.id);
           const isV = visitedSet.has(r.id);
-          const nObj = getNoteObj(r.id);
-          const color = isV ? '#10b981' : (isR ? '#f59e0b' : (nObj ? '#a855f7' : '#3b82f6'));
+          const color = isV ? '#10b981' : (isR ? '#f59e0b' : '#3b82f6');
 
           const m = L.circleMarker([r.lat, r.lon], {
-            radius: (isR || nObj) ? 8.5 : 6.5,
+            radius: isR ? 8.5 : 6.5,
             fillColor: color,
             color: '#ffffff',
             weight: isR ? 2.5 : 1.5,
@@ -1635,7 +1551,6 @@ hr{border-color:#393940}
               <div style="font-weight:750;font-size:14px;color:#fff">${esc(r.name)}</div>
               <div style="font-size:11px;color:#94a3b8;margin-top:2px">${esc(r.file)}</div>
               <div style="font-size:11px;color:#cbd5e1;margin-top:2px">${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}</div>
-              ${nObj ? `<div style="margin-top:7px;padding:6px 8px;border-radius:7px;background:rgba(245,158,11,0.18);border-left:2.5px solid #f59e0b;color:#fde68a;font-size:11.5px;white-space:pre-wrap">📝 ${esc(nObj.text)}</div>` : ''}
               <div class="pop-btns" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:9px"></div>
             `;
             const btnBox = wrap.querySelector('.pop-btns');
@@ -1650,17 +1565,12 @@ hr{border-color:#393940}
             bVis.style.cssText = `padding:5px 8px;border:none;border-radius:6px;background:${isV ? '#059669' : '#1e293b'};color:#fff;font-size:11px;font-weight:650;cursor:pointer`;
             bVis.onclick = () => toggleVisited(r.id);
 
-            const bNote = document.createElement('button');
-            bNote.textContent = nObj ? '📝 Notu Düzenle' : '📝 Not Ekle';
-            bNote.style.cssText = 'padding:5px 8px;border:1px solid #f59e0b;border-radius:6px;background:#0f172a;color:#fde68a;font-size:11px;font-weight:650;cursor:pointer';
-            bNote.onclick = () => openNote(r.id);
-
             const bGo = document.createElement('button');
             bGo.textContent = 'Git ↗';
             bGo.style.cssText = 'padding:5px 8px;border:none;border-radius:6px;background:#0891b2;color:#fff;font-size:11px;font-weight:650;cursor:pointer';
             bGo.onclick = () => openExternalNav(r.lat, r.lon);
 
-            btnBox.append(bRoute, bVis, bNote, bGo);
+            btnBox.append(bRoute, bVis, bGo);
             return wrap;
           });
 
@@ -1679,7 +1589,6 @@ hr{border-color:#393940}
         ? visible.map(r => {
             const isR = routeSet.has(r.id);
             const isV = visitedSet.has(r.id);
-            const nObj = getNoteObj(r.id);
             const roadKm = gps ? drivingDistanceCache.get(`${r.lat},${r.lon}`) : null;
             const dist = gps ? (Number.isFinite(roadKm) ? fmtDist(roadKm) : 'Yol…') : '';
             return `
@@ -1692,15 +1601,9 @@ hr{border-color:#393940}
                   <span class="sc-badge">${esc(r.file)}</span>
                   <span>${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}</span>
                 </div>
-                ${nObj ? `
-                  <div class="sc-note-box" data-action="note" data-id="${esc(r.id)}">
-                    <div class="sc-note-text">📝 ${esc(nObj.text)}${nObj.updatedAt ? `<span class="sc-note-meta">Güncelleme: ${esc(nObj.updatedAt)}</span>` : ''}</div>
-                  </div>
-                ` : ''}
                 <div class="sc-actions">
                   <button type="button" class="mini-btn ${isR ? 'route-on' : ''}" data-action="route" data-id="${esc(r.id)}">${isR ? '📌 Rotada' : '+ Rota'}</button>
                   <button type="button" class="mini-btn ${isV ? 'done-on' : ''}" data-action="visited" data-id="${esc(r.id)}">${isV ? '✓ Gidildi' : 'Gidildi'}</button>
-                  <button type="button" class="mini-btn ${nObj ? 'note-on' : ''}" data-action="note" data-id="${esc(r.id)}">${nObj ? '📝 Notu Düzenle' : '+ Not Ekle'}</button>
                   <button type="button" class="mini-btn nav-go" data-action="go" data-lat="${r.lat}" data-lon="${r.lon}">Git ↗</button>
                 </div>
               </div>
@@ -1728,7 +1631,6 @@ hr{border-color:#393940}
       $('routeList').innerHTML = routeStops.length
         ? routeStops.map((s, idx) => {
             const isV = visitedSet.has(s.id);
-            const nObj = getNoteObj(s.id);
             const dist = gps ? fmtDist(haversineKm(gps.lat, gps.lon, s.lat, s.lon)) : `${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}`;
             return `
               <div class="stop-card ${isV ? 'done' : ''}">
@@ -1736,9 +1638,7 @@ hr{border-color:#393940}
                 <div class="stop-body" data-action="focus" data-id="${esc(s.id)}" style="cursor:pointer">
                   <div class="stop-name">${esc(s.name)}</div>
                   <div class="stop-sub">${esc(s.file)} · ${dist}${visitedDates[s.id] ? ' · ✓ ' + visitedDates[s.id] : ''}</div>
-                  ${nObj ? `<div style="font-size:11px;color:#fde68a;margin-top:2px">📝 ${esc(nObj.text)}</div>` : ''}
                 </div>
-                <button type="button" class="mini-btn ${nObj ? 'note-on' : ''}" data-action="note" data-id="${esc(s.id)}">📝</button>
                 <button type="button" class="mini-btn ${isV ? 'done-on' : ''}" data-action="visited" data-id="${esc(s.id)}">✓</button>
                 <button type="button" class="mini-btn" style="color:#fda4af" data-action="route-del" data-id="${esc(s.id)}">✕</button>
               </div>
@@ -1771,7 +1671,6 @@ hr{border-color:#393940}
       if (act === 'focus') focusSite(id);
       else if (act === 'route') toggleRoute(id);
       else if (act === 'visited') toggleVisited(id);
-      else if (act === 'note') openNote(id);
       else if (act === 'go') openExternalNav(btn.dataset.lat, btn.dataset.lon);
     });
 
@@ -1783,7 +1682,6 @@ hr{border-color:#393940}
       const id = btn.dataset.id;
       if (act === 'focus') focusSite(id);
       else if (act === 'visited') toggleVisited(id);
-      else if (act === 'note') openNote(id);
       else if (act === 'route-del') toggleRoute(id, false);
     });
 
@@ -1801,7 +1699,6 @@ hr{border-color:#393940}
         routeSet = new Set(routeOrder);
         visitedSet = new Set([...visitedSet].filter(id => records.some(r => r.id === id)));
         Object.keys(visitedDates).forEach(id => { if (!records.some(r => r.id === id)) delete visitedDates[id]; });
-        Object.keys(notesMap).forEach(id => { if (!records.some(r => r.id === id)) delete notesMap[id]; });
         if (activeKmzFilter === name) activeKmzFilter = 'ALL';
         saveAll(); render(); if (records.length) fitAllMarkers();
         $('statusMsg').textContent = `“${name}” katmanı silindi.`;
@@ -1938,14 +1835,7 @@ hr{border-color:#393940}
       };
     });
 
-    document.querySelectorAll('#categoryChips .chip').forEach(ch => {
-      ch.onclick = () => {
-        document.querySelectorAll('#categoryChips .chip').forEach(x => x.classList.remove('active'));
-        ch.classList.add('active');
-        activeCategoryFilter = ch.dataset.category;
-        render();
-      };
-    });
+
 
     $('gpsBtn').onclick = startLiveGps;
     $('myLocBtn').onclick = () => {
@@ -2045,7 +1935,7 @@ hr{border-color:#393940}
     };
 
     $('exportJsonBtn').onclick = () => {
-      const data = { exportedAt: new Date().toISOString(), routeOrder, visited: [...visitedSet], visitedDates, notesMap };
+      const data = { exportedAt: new Date().toISOString(), routeOrder, visited: [...visitedSet], visitedDates };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -2064,52 +1954,14 @@ hr{border-color:#393940}
           if (Array.isArray(d.routeOrder)) { routeOrder = d.routeOrder; routeSet = new Set(routeOrder); }
           if (Array.isArray(d.visited)) visitedSet = new Set(d.visited);
           if (d.visitedDates) visitedDates = d.visitedDates;
-          if (d.notesMap) notesMap = d.notesMap;
           saveAll();
           render();
-          alert('Saha kayıtları ve notlar başarıyla geri yüklendi.');
+          alert('Saha kayıtları başarıyla geri yüklendi.');
         } catch (err) { alert('Geçersiz yedek dosyası.'); }
       };
       r.readAsText(f);
       e.target.value = '';
     };
-
-    // Hızlı Not Etiketleri
-    document.querySelectorAll('.q-tag').forEach(btn => {
-      btn.onclick = () => {
-        const cur = $('noteInput').value.trim();
-        const tag = btn.dataset.tag;
-        $('noteInput').value = cur ? `${cur}
-${tag}` : tag;
-        $('noteInput').focus();
-      };
-    });
-
-    $('noteSaveBtn').onclick = () => {
-      if (!editingId) return;
-      const txt = $('noteInput').value.trim();
-      if (txt) {
-        notesMap[editingId] = {
-          text: txt,
-          updatedAt: new Date().toLocaleString('tr-TR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' })
-        };
-      } else {
-        delete notesMap[editingId];
-      }
-      saveAll();
-      $('noteModal').classList.remove('open');
-      render();
-    };
-    $('noteDeleteBtn').onclick = () => {
-      if (!editingId) return;
-      delete notesMap[editingId];
-      saveAll();
-      $('noteModal').classList.remove('open');
-      render();
-    };
-    $('noteCancelBtn').onclick = () => $('noteModal').classList.remove('open');
-    $('noteCloseX').onclick = () => $('noteModal').classList.remove('open');
-    $('noteModal').onclick = e => { if (e.target === $('noteModal')) $('noteModal').classList.remove('open'); };
 
     // Harita & Veri Başlatma
     (async () => {
