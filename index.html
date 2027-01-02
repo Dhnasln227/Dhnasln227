@@ -1,61 +1,80 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#171311">
-<meta name="description" content="Medine İnanç Diler — Gaziantep profesyonel makyaj artisti. Gelin, davet ve kişiye özel makyaj deneyimleri.">
-<title>Medine İnanç Diler — Beauty, in her own light</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#171311;--panel:#211b18;--cream:#f2ece3;--muted:#a99d91;--gold:#c6a477;--wine:#572d31;--line:#ffffff20;--serif:'Italiana',Georgia,serif;--sans:'Manrope',Arial,sans-serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--cream);font-family:var(--sans);overflow-x:hidden}a{color:inherit;text-decoration:none}button{font:inherit}.noise{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-header{height:92px;padding:0 6vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:absolute;top:0;left:0;right:0;z-index:10;background:linear-gradient(#171311c9,transparent);}.logo{font:28px var(--serif);letter-spacing:.13em}.logo small{display:block;font:8px var(--sans);letter-spacing:.36em;color:var(--gold);text-align:center;margin-top:2px}nav{display:flex;gap:36px}nav a,.nav-cta{font-size:9px;letter-spacing:.19em;text-transform:uppercase;color:#e1d8cd}nav a{position:relative}nav a:after{content:"";position:absolute;bottom:-9px;left:0;width:0;height:1px;background:var(--gold);transition:.3s}nav a:hover:after{width:100%}.nav-cta{border:1px solid #c6a47788;padding:14px 20px}.menu{display:none;background:none;border:0;color:var(--cream);font-size:24px}
-.hero{min-height:850px;height:100svh;max-height:1100px;position:relative;display:flex;align-items:center;padding:130px 10vw 70px;overflow:hidden;background:radial-gradient(ellipse at 73% 48%,#4b2b2a 0%,#241b19 34%,#171311 70%)}.hero:before{content:"";position:absolute;width:55vw;height:55vw;border:1px solid #c6a47722;border-radius:50%;right:-9vw;top:10%;box-shadow:0 0 0 55px #c6a47708,0 0 0 110px #c6a47705}
-.hero-image{position:absolute;right:10%;top:13%;height:78%;width:43%;overflow:hidden;clip-path:polygon(13% 0,100% 0,100% 100%,0 100%,0 16%);background:#4a3732}.hero-image img{width:100%;height:100%;object-fit:cover;object-position:center 28%;filter:brightness(.84) saturate(.82);animation:portrait 1.8s cubic-bezier(.2,.7,.2,1) both}.hero-image:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#17131166,transparent 55%),linear-gradient(90deg,#17131125,transparent)}
-@keyframes portrait{from{transform:scale(1.13);opacity:.4}to{transform:scale(1);opacity:1}}
-.hero-content{position:relative;z-index:2;max-width:650px}.kicker{font-size:9px;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:15px}.kicker:before{content:"";width:42px;height:1px;background:var(--gold)}h1{font:clamp(76px,10vw,150px)/.83 var(--serif);font-weight:400;letter-spacing:-.045em;margin:40px 0 32px}h1 span{display:block;color:var(--gold);font-style:italic;margin-left:8vw}.hero-content p{font-size:11px;line-height:2.1;color:#c5b9ad;max-width:330px;margin:0 0 38px 9vw}.hero-actions{margin-left:9vw;display:flex;align-items:center;gap:30px}.button{display:inline-flex;align-items:center;gap:26px;padding:17px 23px;background:var(--gold);color:#1b1512;font-size:9px;letter-spacing:.18em;text-transform:uppercase;transition:.3s}.button:hover{background:#e0c49b;transform:translateY(-3px)}.text-link{font-size:9px;letter-spacing:.17em;text-transform:uppercase;border-bottom:1px solid #c6a47777;padding-bottom:9px}.hero-side{position:absolute;right:4%;bottom:13%;writing-mode:vertical-rl;font-size:8px;letter-spacing:.3em;color:#b9a99a}.hero-index{position:absolute;bottom:6%;left:6vw;color:#9a8d80;font:italic 13px var(--serif)}
-.ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0;overflow:hidden;white-space:nowrap;background:#201916}.ticker-track{display:inline-flex;gap:45px;animation:move 34s linear infinite;font:italic 22px var(--serif);color:#c6a477}.ticker i{font:10px var(--sans);font-style:normal;margin-left:45px;color:#8c5b5a}@keyframes move{to{transform:translateX(-50%)}}
-section{position:relative}.intro{padding:150px 10vw 130px;display:grid;grid-template-columns:1fr 1fr;gap:10vw;align-items:center}.intro h2,.section-title{font:clamp(45px,6vw,82px)/.98 var(--serif);font-weight:400;letter-spacing:-.03em;margin:24px 0}.intro h2 em,.section-title em{color:var(--gold)}.intro-copy{max-width:420px;color:#b8aca0;font-size:12px;line-height:2.2}.intro-copy strong{display:block;font:italic 25px var(--serif);color:var(--cream);font-weight:400;margin-top:30px}
-.split-photo{display:grid;grid-template-columns:1.05fr .8fr 1fr;gap:12px;padding:0 6vw 150px;align-items:start}.split-photo figure{margin:0;overflow:hidden;background:#332521}.split-photo figure:nth-child(1){height:440px;margin-top:70px}.split-photo figure:nth-child(2){height:340px}.split-photo figure:nth-child(3){height:480px;margin-top:110px}.split-photo img{width:100%;height:100%;object-fit:cover;filter:saturate(.75);transition:transform 1s,filter 1s}.split-photo figure:hover img{transform:scale(1.05);filter:saturate(1)}.split-photo figcaption{font-size:8px;letter-spacing:.2em;color:#b6a99c;padding:13px 0}
-.artist{background:var(--cream);color:#211a17;padding:130px 10vw;display:grid;grid-template-columns:1fr 1fr;gap:10vw;align-items:center}.artist-photo{height:650px;position:relative}.artist-photo:after{content:"";position:absolute;inset:18px -18px -18px 18px;border:1px solid #a78960;z-index:0}.artist-photo img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:center 25%;filter:saturate(.78)}.artist .kicker{color:#947447}.artist .kicker:before{background:#947447}.artist h2{font:clamp(54px,6.5vw,88px)/.9 var(--serif);font-weight:400;margin:35px 0}.artist h2 em{color:#98764c}.artist p{font-size:11px;line-height:2.2;color:#6f6257;max-width:390px}.signature{font:italic 29px var(--serif);margin:35px 0 40px;color:#826344}.artist .button{background:#211a17;color:var(--cream)}
-.services{padding:140px 10vw}.services-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:55px}.services-head p{font-size:11px;line-height:2;color:var(--muted);max-width:260px}.service-list{border-top:1px solid var(--line)}.service{display:grid;grid-template-columns:70px 1fr 1.1fr 40px;align-items:center;gap:25px;padding:30px 0;border-bottom:1px solid var(--line);transition:padding .35s}.service:hover{padding-left:18px;padding-right:18px;background:#ffffff05}.service-no{font:italic 15px var(--serif);color:var(--gold)}.service h3{font:32px var(--serif);font-weight:400;margin:0}.service p{font-size:10px;line-height:1.9;color:var(--muted);max-width:360px}.service b{font-size:20px;color:var(--gold);font-weight:300}
-.portfolio{padding:120px 6vw 150px;background:#211a17}.portfolio-head{display:flex;justify-content:space-between;align-items:end;padding:0 4vw;margin-bottom:50px}.portfolio-head p{font-size:10px;line-height:2;color:var(--muted);max-width:240px}.gallery{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:65px;gap:13px}.gallery a{overflow:hidden;position:relative;background:#392c27}.gallery a:nth-child(1){grid-column:span 5;grid-row:span 7}.gallery a:nth-child(2){grid-column:span 3;grid-row:span 5}.gallery a:nth-child(3){grid-column:span 4;grid-row:span 6}.gallery a:nth-child(4){grid-column:span 3;grid-row:span 5}.gallery a:nth-child(5){grid-column:span 4;grid-row:span 6}.gallery a:nth-child(6){grid-column:span 5;grid-row:span 5}.gallery img{width:100%;height:100%;object-fit:cover;filter:saturate(.78);transition:transform .8s,filter .8s}.gallery a:hover img{transform:scale(1.06);filter:saturate(1)}.gallery a:after{content:"GÖRSELİ İNCELE  ↗";position:absolute;inset:0;display:grid;place-items:center;background:#17131177;color:white;font-size:8px;letter-spacing:.2em;opacity:0;transition:.3s}.gallery a:hover:after{opacity:1}
-.quote{padding:150px 12vw;text-align:center}.quote-mark{font:100px/.5 var(--serif);color:var(--wine)}blockquote{font:clamp(32px,5vw,65px)/1.2 var(--serif);max-width:950px;margin:30px auto 35px}blockquote em{color:var(--gold)}.quote small{font-size:8px;letter-spacing:.25em;color:var(--muted)}
-.booking{background:linear-gradient(110deg,#4b292b,#2b1e1c 68%,#211916);padding:100px 10vw;display:flex;align-items:center;justify-content:space-between;gap:40px}.booking h2{font:clamp(48px,6vw,80px)/.95 var(--serif);font-weight:400;margin:20px 0}.booking p{font-size:11px;color:#d0c0b4;line-height:2;max-width:340px}.booking .button{background:var(--cream)}
-footer{padding:50px 6vw;background:#100d0c;display:flex;justify-content:space-between;align-items:end;gap:20px}.footlogo{font:30px var(--serif);letter-spacing:.12em}.footlogo small{display:block;font:8px var(--sans);letter-spacing:.3em;color:var(--gold);margin-top:5px}footer p,footer a{font-size:8px;letter-spacing:.13em;color:#968a7f;text-transform:uppercase}
-.reveal{opacity:0;transform:translateY(35px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}.reveal.show{opacity:1;transform:none}.delay{transition-delay:.18s}.lightbox{display:none;position:fixed;inset:0;z-index:99;background:#100d0cf2;align-items:center;justify-content:center;padding:5vw}.lightbox.open{display:flex}.lightbox img{max-width:90vw;max-height:88vh;object-fit:contain}.lightbox button{position:absolute;right:30px;top:20px;border:0;background:none;color:white;font-size:36px;cursor:pointer}
-@media(max-width:800px){header{height:76px;padding:0 6vw}.logo{font-size:23px}nav{display:none;position:absolute;top:76px;left:0;right:0;background:#171311f5;padding:30px 7vw;flex-direction:column;gap:25px}nav.open{display:flex}.nav-cta{display:none}.menu{display:block}.hero{height:auto;min-height:850px;padding:140px 7vw 70px;align-items:flex-start}.hero-image{right:0;top:30%;width:75%;height:58%;opacity:.75}.hero-content{margin-top:55px}.hero h1{font-size:clamp(72px,17vw,120px)}.hero-content p,.hero-actions{margin-left:2vw}.hero-side{right:4%;bottom:8%}.intro{padding:100px 8vw;grid-template-columns:1fr;gap:35px}.split-photo{padding:0 5vw 100px;gap:8px}.split-photo figure:nth-child(1){height:270px;margin-top:35px}.split-photo figure:nth-child(2){height:220px}.split-photo figure:nth-child(3){height:290px;margin-top:55px}.artist{padding:90px 8vw;grid-template-columns:1fr;gap:55px}.artist-photo{height:480px;margin-right:18px}.services{padding:100px 8vw}.services-head,.portfolio-head{display:block}.services-head p,.portfolio-head p{margin-top:20px}.service{grid-template-columns:35px 1fr 25px;gap:12px;padding:24px 0}.service h3{font-size:25px}.service p{grid-column:2;grid-row:2;margin:0}.service b{grid-column:3;grid-row:1}.portfolio{padding:90px 5vw}.gallery{grid-auto-rows:42px;gap:7px}.gallery a:nth-child(1){grid-column:span 7;grid-row:span 6}.gallery a:nth-child(2){grid-column:span 5;grid-row:span 4}.gallery a:nth-child(3){grid-column:span 5;grid-row:span 5}.gallery a:nth-child(4){grid-column:span 7;grid-row:span 4}.gallery a:nth-child(5){grid-column:span 6;grid-row:span 5}.gallery a:nth-child(6){grid-column:span 6;grid-row:span 4}.quote{padding:100px 8vw}.booking{padding:80px 8vw;display:block}.booking .button{margin-top:20px}footer{align-items:flex-start;flex-direction:column}footer p{line-height:1.8}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-</style>
+  <meta charset="UTF-8" />
+  <title>QR Seri Numarası Listesi</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+    input { width: 100%; padding: 12px; font-size: 18px; box-sizing: border-box; }
+    .actions { margin: 12px 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button { padding: 8px 14px; font-size: 14px; cursor: pointer; }
+    .warn { color: #b45309; font-weight: bold; margin-top: 8px; min-height: 20px; }
+    textarea { width: 100%; height: 280px; font-size: 15px; padding: 10px; box-sizing: border-box; }
+  </style>
 </head>
-<body><div class="noise"></div>
-<header><a class="logo" href="#top">MEDİNE<small>İNANÇ DİLER · MAKEUP ARTIST</small></a><nav id="nav"><a href="#yaklasim">Yaklaşım</a><a href="#artist">Sanatçı</a><a href="#hizmetler">Hizmetler</a><a href="#portfolyo">Portfolyo</a></nav><a class="nav-cta" href="#randevu">Randevu talebi ↗</a><button class="menu" id="menu" aria-label="Menüyü aç">☰</button></header>
-<main id="top">
-<section class="hero"><div class="hero-image"><img src="img/hero.jpg" alt="Medine İnanç Diler makyaj sanatından editoryal güzellik portresi" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1500&q=90'"></div><div class="hero-content"><div class="kicker">Gaziantep · Profesyonel makyaj artisti</div><h1>Güzellik,<span>bir imza.</span></h1><p>Yüzünüzün kendine özgü hikâyesini keşfeden, zamansız ve size ait makyaj dokunuşları.</p><div class="hero-actions"><a class="button" href="#portfolyo">Çalışmaları keşfet <b>↗</b></a><a class="text-link" href="#artist">Medine'yi tanıyın</a></div></div><div class="hero-side">YOUR BEAUTY · YOUR SIGNATURE</div><div class="hero-index">01 — THE ART OF BEAUTY</div></section>
-<div class="ticker"><div class="ticker-track">GÜZELLİĞİN KENDİNE ÖZGÜ BİR DİLİ VAR <i>✳</i> HER DETAYDA ZARAFET <i>✳</i> SANA AİT, SENİN GİBİ <i>✳</i> GÜZELLİĞİN KENDİNE ÖZGÜ BİR DİLİ VAR <i>✳</i> HER DETAYDA ZARAFET <i>✳</i> SANA AİT, SENİN GİBİ <i>✳</i></div></div>
-<section class="intro" id="yaklasim"><div class="reveal"><div class="kicker">Makyaj felsefesi</div><h2>Değişmek değil.<br><em>Kendin gibi</em><br>ışıldamak.</h2></div><div class="intro-copy reveal delay">Her yüzün kendine has bir dengesi, her kadının kendine ait bir güzellik anlayışı var. Benim yaklaşımım; sizi başka birine dönüştürmek değil, zaten size ait olan güzelliği incelikle görünür kılmak. Cilt dokusundan renk uyumuna, en küçük detaydan son dokunuşa kadar her şey sizin için düşünülür.<strong>“En güzel görünüm, içinde kendin gibi hissettiğindir.”</strong></div></section>
-<section class="split-photo"><figure class="reveal"><img loading="lazy" src="img/editorial-01.jpg" alt="Doğal ışıltılı makyaj" onerror="this.src='https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85'"><figcaption>01 / Işıltılı ten</figcaption></figure><figure class="reveal"><img loading="lazy" src="img/editorial-02.jpg" alt="Göz makyajı detayı" onerror="this.src='https://images.unsplash.com/photo-1512316609839-ce289d3eba0a?auto=format&fit=crop&w=900&q=85'"><figcaption>02 / İnce detaylar</figcaption></figure><figure class="reveal"><img loading="lazy" src="img/editorial-03.jpg" alt="Zamansız güzellik görünümü" onerror="this.src='https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=900&q=85'"><figcaption>03 / Zamansız güzellik</figcaption></figure></section>
-<section class="artist" id="artist"><div class="artist-photo reveal"><img loading="lazy" src="img/medine-portrait.jpg" alt="Makyaj artisti Medine İnanç Diler" onerror="this.src='https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1100&q=90'"></div><div class="reveal delay"><div class="kicker">Sanatçıyla tanışın</div><h2>Medine İnanç<br><em>Diler.</em></h2><p>Makyaj benim için renklerin ve dokuların ötesinde, kişinin kendini ifade etme biçimi. Her uygulamada yüz hatlarını, cilt yapısını ve kişisel tarzı birlikte değerlendirerek size özel bir görünüm tasarlıyorum.</p><p>Hedefim; yalnızca fotoğraflarda değil, aynaya her baktığınızda da kendinizi güzel ve özgüvenli hissetmeniz.</p><div class="signature">Medine İnanç Diler</div><a class="button" href="#randevu">Birlikte tasarlayalım ↗</a></div></section>
-<section class="services" id="hizmetler"><div class="services-head reveal"><div><div class="kicker">Size özel deneyimler</div><h2 class="section-title">Her anın<br><em>kendine has</em> ışıltısı.</h2></div><p>İhtiyacınıza ve tarzınıza göre planlanan, özenli ve kişisel makyaj uygulamaları.</p></div><div class="service-list">
-<article class="service reveal"><span class="service-no">01</span><h3>Gelin Makyajı</h3><p>Hayatınızın en özel gününde, gelinliğiniz ve kişisel stilinizle uyumlu zamansız bir görünüm.</p><b>↗</b></article>
-<article class="service reveal"><span class="service-no">02</span><h3>Nişan & Söz</h3><p>Özel gününüzün ruhunu yansıtan, zarif ve fotoğraflarda etkileyici makyaj tasarımı.</p><b>↗</b></article>
-<article class="service reveal"><span class="service-no">03</span><h3>Davet & Gece</h3><p>Davetler, kutlamalar ve unutulmaz geceler için karakterinizi öne çıkaran dokunuşlar.</p><b>↗</b></article>
-<article class="service reveal"><span class="service-no">04</span><h3>Kişiye Özel Makyaj</h3><p>Günlük stilinizden özel çekimlere kadar size ve beklentinize göre şekillenen görünüm.</p><b>↗</b></article></div></section>
-<section class="portfolio" id="portfolyo"><div class="portfolio-head reveal"><div><div class="kicker">Seçilmiş çalışmalar</div><h2 class="section-title">Bir bakışta<br><em>hikâyeler.</em></h2></div><p>Her yüz, yeni bir ilham. Görselleri seçerek detayları daha yakından inceleyin.</p></div><div class="gallery">
-<a href="img/gallery-01.jpg"><img loading="lazy" src="img/gallery-01.jpg" alt="Profesyonel makyaj çalışması 1" onerror="this.src='https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=900&q=85'"></a>
-<a href="img/gallery-02.jpg"><img loading="lazy" src="img/gallery-02.jpg" alt="Profesyonel makyaj çalışması 2" onerror="this.src='https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85'"></a>
-<a href="img/gallery-03.jpg"><img loading="lazy" src="img/gallery-03.jpg" alt="Profesyonel makyaj çalışması 3" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85'"></a>
-<a href="img/gallery-04.jpg"><img loading="lazy" src="img/gallery-04.jpg" alt="Profesyonel makyaj çalışması 4" onerror="this.src='https://images.unsplash.com/photo-1512316609839-ce289d3eba0a?auto=format&fit=crop&w=900&q=85'"></a>
-<a href="img/gallery-05.jpg"><img loading="lazy" src="img/gallery-05.jpg" alt="Profesyonel makyaj çalışması 5" onerror="this.src='https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=85'"></a>
-<a href="img/gallery-06.jpg"><img loading="lazy" src="img/gallery-06.jpg" alt="Profesyonel makyaj çalışması 6" onerror="this.src='https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=900&q=85'"></a></div></section>
-<section class="quote reveal"><div class="quote-mark">“</div><blockquote>Güzellik, başkasına benzemek değil;<br><em>kendinin en güzel hâlini</em> hissetmektir.</blockquote><small>MEDİNE İNANÇ DİLER · MAKEUP ARTIST</small></section>
-<section class="booking" id="randevu"><div><div class="kicker">Birlikte güzelleştirelim</div><h2>Hikâyeniz<br>burada başlasın.</h2><p>Randevu ve müsaitlik bilgisi için iletişime geçin. Size özel görünümü birlikte planlayalım.</p></div><a class="button" href="mailto:merhaba@ornek.com?subject=Randevu%20Talebi">Randevu talebi oluştur ↗</a></section>
-</main>
-<footer><a class="footlogo" href="#top">MEDİNE<small>İNANÇ DİLER · MAKEUP ARTIST</small></a><p>© 2026 Medine İnanç Diler · Tüm hakları saklıdır.</p><a href="#top">Başa dön ↑</a></footer>
-<div class="lightbox" id="lightbox"><button id="close" aria-label="Kapat">×</button><img id="lightboxImg" alt="Portfolyo görseli"></div>
-<script>
-const menu=document.getElementById('menu'),nav=document.getElementById('nav');menu.addEventListener('click',()=>nav.classList.toggle('open'));nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-const lb=document.getElementById('lightbox'),preview=document.getElementById('lightboxImg');document.querySelectorAll('.gallery a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();preview.src=a.querySelector('img').src;lb.classList.add('open')}));document.getElementById('close').onclick=()=>lb.classList.remove('open');lb.addEventListener('click',e=>{if(e.target===lb)lb.classList.remove('open')});document.addEventListener('keydown',e=>{if(e.key==='Escape'){lb.classList.remove('open');nav.classList.remove('open')}});
-</script></body></html>
+<body>
+  <h2>QR Kod Seri Numarası Okuyucu</h2>
+  <input id="qrInput" type="text" placeholder="QR kodu buraya okutun..." autofocus />
+  <div id="warnMsg" class="warn"></div>
+  <div class="actions">
+    <button onclick="downloadCSV()">CSV İndir</button>
+    <button onclick="copyAll()">Tümünü Kopyala</button>
+    <button onclick="clearList()">Listeyi Temizle</button>
+    <span id="count">Toplam: 0</span>
+  </div>
+  <textarea id="output" readonly placeholder="Okutulan seri numaraları alt alta burada görünür..."></textarea>
+
+  <script>
+    const input = document.getElementById("qrInput");
+    const output = document.getElementById("output");
+    const countEl = document.getElementById("count");
+    const warnEl = document.getElementById("warnMsg");
+    const serials = [];
+
+    function updateUI() {
+      output.value = serials.join("\n");
+      countEl.textContent = "Toplam: " + serials.length;
+    }
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const val = input.value.trim();
+        input.value = "";
+        if (!val) return;
+
+        if (serials.includes(val)) {
+          warnEl.textContent = `Uyarı: "${val}" zaten listede var!`;
+        } else {
+          warnEl.textContent = "";
+          serials.push(val);
+          updateUI();
+        }
+      }
+    });
+
+    function downloadCSV() {
+      const csv = "\uFEFFSeri Numarasi\n" + serials.map(s => `"${s.replace(/"/g, '""')}"`).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "seri-numaralari.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function copyAll() {
+      navigator.clipboard.writeText(serials.join("\n"));
+      warnEl.textContent = "Liste panoya kopyalandı.";
+    }
+
+    function clearList() {
+      serials.length = 0;
+      warnEl.textContent = "";
+      updateUI();
+      input.focus();
+    }
+  </script>
+</body>
+</html>
