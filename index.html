@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kamera QR Seri No Listesi</title>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <title>Data Matrix &amp; QR Seri No Okuyucu</title>
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
   <style>
     :root {
       --bg: #000000;
@@ -14,8 +14,7 @@
       --muted: #9a9aa6;
       --accent: #2563eb;
       --accent-2: #ea580c;
-      --ok: #16a34a;
-      --warn: #d97706;
+      --danger: #991b1b;
     }
 
     * { box-sizing: border-box; }
@@ -43,7 +42,7 @@
     }
 
     h1 {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       margin: 0;
     }
 
@@ -63,12 +62,33 @@
       padding: 12px;
     }
 
-    #reader {
+    .video-wrap {
+      position: relative;
       width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #09090b;
       border-radius: 10px;
       overflow: hidden;
-      background: #09090b;
-      min-height: 240px;
+      border: 1px solid var(--border);
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .aim-box {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: 180px;
+      height: 180px;
+      transform: translate(-50%, -50%);
+      border: 2px solid rgba(234, 88, 12, 0.9);
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
     }
 
     .controls {
@@ -76,6 +96,16 @@
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-top: 10px;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
     }
 
     button {
@@ -91,7 +121,7 @@
 
     button.secondary { background: #27272a; }
     button.orange { background: var(--accent-2); }
-    button.danger { background: #991b1b; }
+    button.danger { background: var(--danger); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .manual-row {
@@ -100,7 +130,7 @@
       margin-top: 10px;
     }
 
-    input {
+    input[type="text"] {
       flex: 1;
       background: #09090b;
       color: var(--text);
@@ -112,9 +142,10 @@
 
     .status {
       min-height: 22px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       margin-top: 8px;
       color: var(--muted);
+      word-break: break-word;
     }
 
     .status.ok { color: #4ade80; }
@@ -171,23 +202,32 @@
 <body>
   <div class="app">
     <div class="header">
-      <h1>QR Seri No Okuyucu</h1>
+      <h1>Data Matrix / QR Seri No</h1>
       <div class="badge" id="countBadge">Toplam: 0</div>
     </div>
 
     <div class="card">
-      <div id="reader"></div>
-      <div class="controls">
-        <button id="startBtn" onclick="startCamera()">Kamerayı Başlat</button>
-        <button id="stopBtn" class="secondary" onclick="stopCamera()" disabled>Kamerayı Durdur</button>
+      <div class="video-wrap">
+        <video id="video" playsinline muted></video>
+        <div class="aim-box"></div>
       </div>
+
+      <div class="controls">
+        <button id="startBtn" onclick="startScanner()">Kamerayı Başlat</button>
+        <button id="stopBtn" class="secondary" onclick="stopScanner()" disabled>Durdur</button>
+      </div>
+
+      <label class="option-row">
+        <span>Metinden yalnızca SN (Seri No) ayıkla</span>
+        <input id="extractSnToggle" type="checkbox" checked />
+      </label>
 
       <div class="manual-row">
         <input id="manualInput" type="text" placeholder="Okunmayan seri noyu elle ekle..." />
         <button class="orange" onclick="addManual()">Ekle</button>
       </div>
 
-      <div id="statusMsg" class="status">Kamera başlatıldığında QR kodu çerçeveye tutun.</div>
+      <div id="statusMsg" class="status">Data Matrix veya QR kodu turuncu kareye hizalayın.</div>
     </div>
 
     <div class="card">
@@ -201,19 +241,21 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "qr_serial_list_v1";
+    const STORAGE_KEY = "dm_qr_serial_list_v1";
     let serials = loadSerials();
-    let html5QrCode = null;
-    let isRunning = false;
-    let lastScanText = "";
-    let lastScanTime = 0;
+    let codeReader = null;
+    let isScanning = false;
+    let lastRaw = "";
+    let lastTime = 0;
 
+    const videoEl = document.getElementById("video");
     const countBadge = document.getElementById("countBadge");
     const listContainer = document.getElementById("listContainer");
     const statusMsg = document.getElementById("statusMsg");
     const startBtn = document.getElementById("startBtn");
     const stopBtn = document.getElementById("stopBtn");
     const manualInput = document.getElementById("manualInput");
+    const extractSnToggle = document.getElementById("extractSnToggle");
 
     function loadSerials() {
       try {
@@ -239,7 +281,7 @@
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
-        osc.frequency.value = 880;
+        osc.frequency.value = 920;
         gain.gain.value = 0.08;
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -247,8 +289,21 @@
         setTimeout(() => {
           osc.stop();
           ctx.close();
-        }, 110);
+        }, 100);
       } catch {}
+    }
+
+    function parseSerial(rawText) {
+      const cleaned = (rawText || "").trim();
+      if (!cleaned) return "";
+      if (!extractSnToggle.checked) return cleaned;
+
+      // SN:2S2540009712 veya SN=2S2540009712 gibi kalıpları yakalar
+      const snMatch = cleaned.match(/(?:^|[\s;,|\\/])SN\s*[:=]\s*([A-Za-z0-9_-]+)/i);
+      if (snMatch && snMatch[1]) {
+        return snMatch[1].trim();
+      }
+      return cleaned;
     }
 
     function renderList() {
@@ -280,25 +335,25 @@
         .replace(/"/g, "&quot;");
     }
 
-    function addSerial(rawValue) {
-      const val = (rawValue || "").trim();
-      if (!val) return;
+    function addSerialValue(val) {
+      const cleanVal = (val || "").trim();
+      if (!cleanVal) return;
 
-      if (serials.includes(val)) {
-        setStatus(`Zaten listede var: ${val}`, "warn");
+      if (serials.includes(cleanVal)) {
+        setStatus(`Zaten listede var: ${cleanVal}`, "warn");
         return;
       }
 
-      serials.push(val);
+      serials.push(cleanVal);
       saveSerials();
       renderList();
       beep();
       if (navigator.vibrate) navigator.vibrate(70);
-      setStatus(`Eklendi: ${val}`, "ok");
+      setStatus(`Eklendi: ${cleanVal}`, "ok");
     }
 
     function addManual() {
-      addSerial(manualInput.value);
+      addSerialValue(manualInput.value);
       manualInput.value = "";
       manualInput.focus();
     }
@@ -355,42 +410,66 @@
       setStatus("CSV dosyası indirildi.", "ok");
     }
 
-    async function startCamera() {
-      if (isRunning) return;
+    async function startScanner() {
+      if (isScanning) return;
       try {
-        if (!html5QrCode) {
-          html5QrCode = new Html5Qrcode("reader");
-        }
-        await html5QrCode.start(
-          { facingMode: "environment" },
-          { fps: 12, qrbox: { width: 230, height: 230 } },
-          (decodedText) => {
-            const now = Date.now();
-            if (decodedText === lastScanText && now - lastScanTime < 1500) return;
-            lastScanText = decodedText;
-            lastScanTime = now;
-            addSerial(decodedText);
-          },
-          () => {}
-        );
-        isRunning = true;
+        const hints = new Map();
+        hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+          ZXing.BarcodeFormat.DATA_MATRIX,
+          ZXing.BarcodeFormat.QR_CODE,
+          ZXing.BarcodeFormat.CODE_128,
+          ZXing.BarcodeFormat.CODE_39
+        ]);
+        hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+
+        codeReader = new ZXing.BrowserMultiFormatReader(hints);
+        isScanning = true;
         startBtn.disabled = true;
         stopBtn.disabled = false;
-        setStatus("Arka kamera aktif. QR kodu okutabilirsiniz.", "ok");
-      } catch (err) {
-        setStatus("Kamera açılamadı. Sayfanın HTTPS veya localhost üzerinde olduğundan emin olun.", "warn");
+        setStatus("Kamera açılıyor...", "ok");
+
+        await codeReader.decodeFromConstraints(
+          {
+            audio: false,
+            video: {
+              facingMode: { ideal: "environment" },
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            }
+          },
+          videoEl,
+          (result, err) => {
+            if (result) {
+              const rawText = result.getText();
+              const now = Date.now();
+              if (rawText === lastRaw && now - lastTime < 1500) return;
+              lastRaw = rawText;
+              lastTime = now;
+
+              const extracted = parseSerial(rawText);
+              addSerialValue(extracted);
+            }
+          }
+        );
+
+        setStatus("Kamera aktif. Data Matrix kodu çerçeveye yaklaştırın.", "ok");
+      } catch (e) {
+        isScanning = false;
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        setStatus("Kamera başlatılamadı. HTTPS bağlantı ve kamera iznini kontrol edin.", "warn");
       }
     }
 
-    async function stopCamera() {
-      if (!isRunning || !html5QrCode) return;
-      try {
-        await html5QrCode.stop();
-        isRunning = false;
-        startBtn.disabled = false;
-        stopBtn.disabled = true;
-        setStatus("Kamera durduruldu.");
-      } catch {}
+    function stopScanner() {
+      if (codeReader) {
+        codeReader.reset();
+        codeReader = null;
+      }
+      isScanning = false;
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      setStatus("Kamera durduruldu.");
     }
 
     renderList();
