@@ -2,79 +2,398 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <title>QR Seri Numarası Listesi</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kamera QR Seri No Listesi</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
-    input { width: 100%; padding: 12px; font-size: 18px; box-sizing: border-box; }
-    .actions { margin: 12px 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    button { padding: 8px 14px; font-size: 14px; cursor: pointer; }
-    .warn { color: #b45309; font-weight: bold; margin-top: 8px; min-height: 20px; }
-    textarea { width: 100%; height: 280px; font-size: 15px; padding: 10px; box-sizing: border-box; }
+    :root {
+      --bg: #000000;
+      --card: #121214;
+      --border: #26262b;
+      --text: #f4f4f6;
+      --muted: #9a9aa6;
+      --accent: #2563eb;
+      --accent-2: #ea580c;
+      --ok: #16a34a;
+      --warn: #d97706;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 1.15rem;
+      margin: 0;
+    }
+
+    .badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    #reader {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #09090b;
+      min-height: 240px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      cursor: pointer;
+    }
+
+    button.secondary { background: #27272a; }
+    button.orange { background: var(--accent-2); }
+    button.danger { background: #991b1b; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .manual-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    input {
+      flex: 1;
+      background: #09090b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+
+    .status {
+      min-height: 22px;
+      font-size: 0.88rem;
+      margin-top: 8px;
+      color: var(--muted);
+    }
+
+    .status.ok { color: #4ade80; }
+    .status.warn { color: #fbbf24; }
+
+    .list-box {
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #09090b;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+      word-break: break-all;
+    }
+
+    .item-left {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+
+    .idx {
+      color: var(--muted);
+      font-size: 0.8rem;
+      min-width: 24px;
+    }
+
+    .del-btn {
+      background: transparent;
+      color: #f87171;
+      padding: 4px 8px;
+      font-size: 0.85rem;
+    }
+
+    .actions-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
-  <h2>QR Kod Seri Numarası Okuyucu</h2>
-  <input id="qrInput" type="text" placeholder="QR kodu buraya okutun..." autofocus />
-  <div id="warnMsg" class="warn"></div>
-  <div class="actions">
-    <button onclick="downloadCSV()">CSV İndir</button>
-    <button onclick="copyAll()">Tümünü Kopyala</button>
-    <button onclick="clearList()">Listeyi Temizle</button>
-    <span id="count">Toplam: 0</span>
+  <div class="app">
+    <div class="header">
+      <h1>QR Seri No Okuyucu</h1>
+      <div class="badge" id="countBadge">Toplam: 0</div>
+    </div>
+
+    <div class="card">
+      <div id="reader"></div>
+      <div class="controls">
+        <button id="startBtn" onclick="startCamera()">Kamerayı Başlat</button>
+        <button id="stopBtn" class="secondary" onclick="stopCamera()" disabled>Kamerayı Durdur</button>
+      </div>
+
+      <div class="manual-row">
+        <input id="manualInput" type="text" placeholder="Okunmayan seri noyu elle ekle..." />
+        <button class="orange" onclick="addManual()">Ekle</button>
+      </div>
+
+      <div id="statusMsg" class="status">Kamera başlatıldığında QR kodu çerçeveye tutun.</div>
+    </div>
+
+    <div class="card">
+      <div id="listContainer" class="list-box"></div>
+      <div class="actions-3">
+        <button onclick="copyList()">Kopyala</button>
+        <button class="orange" onclick="downloadCSV()">CSV İndir</button>
+        <button class="danger" onclick="clearAll()">Temizle</button>
+      </div>
+    </div>
   </div>
-  <textarea id="output" readonly placeholder="Okutulan seri numaraları alt alta burada görünür..."></textarea>
 
   <script>
-    const input = document.getElementById("qrInput");
-    const output = document.getElementById("output");
-    const countEl = document.getElementById("count");
-    const warnEl = document.getElementById("warnMsg");
-    const serials = [];
+    const STORAGE_KEY = "qr_serial_list_v1";
+    let serials = loadSerials();
+    let html5QrCode = null;
+    let isRunning = false;
+    let lastScanText = "";
+    let lastScanTime = 0;
 
-    function updateUI() {
-      output.value = serials.join("\n");
-      countEl.textContent = "Toplam: " + serials.length;
+    const countBadge = document.getElementById("countBadge");
+    const listContainer = document.getElementById("listContainer");
+    const statusMsg = document.getElementById("statusMsg");
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const manualInput = document.getElementById("manualInput");
+
+    function loadSerials() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
     }
 
-    input.addEventListener("keydown", (e) => {
+    function saveSerials() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(serials));
+    }
+
+    function setStatus(text, type = "") {
+      statusMsg.textContent = text;
+      statusMsg.className = "status " + type;
+    }
+
+    function beep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => {
+          osc.stop();
+          ctx.close();
+        }, 110);
+      } catch {}
+    }
+
+    function renderList() {
+      countBadge.textContent = "Toplam: " + serials.length;
+      if (serials.length === 0) {
+        listContainer.innerHTML = '<div class="status">Henüz seri numarası eklenmedi.</div>';
+        return;
+      }
+
+      listContainer.innerHTML = serials
+        .map(
+          (code, i) => `
+          <div class="item">
+            <div class="item-left">
+              <span class="idx">${i + 1}.</span>
+              <span>${escapeHtml(code)}</span>
+            </div>
+            <button class="del-btn" onclick="removeItem(${i})">Sil</button>
+          </div>`
+        )
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function addSerial(rawValue) {
+      const val = (rawValue || "").trim();
+      if (!val) return;
+
+      if (serials.includes(val)) {
+        setStatus(`Zaten listede var: ${val}`, "warn");
+        return;
+      }
+
+      serials.push(val);
+      saveSerials();
+      renderList();
+      beep();
+      if (navigator.vibrate) navigator.vibrate(70);
+      setStatus(`Eklendi: ${val}`, "ok");
+    }
+
+    function addManual() {
+      addSerial(manualInput.value);
+      manualInput.value = "";
+      manualInput.focus();
+    }
+
+    manualInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
-        const val = input.value.trim();
-        input.value = "";
-        if (!val) return;
-
-        if (serials.includes(val)) {
-          warnEl.textContent = `Uyarı: "${val}" zaten listede var!`;
-        } else {
-          warnEl.textContent = "";
-          serials.push(val);
-          updateUI();
-        }
+        addManual();
       }
     });
 
+    function removeItem(index) {
+      serials.splice(index, 1);
+      saveSerials();
+      renderList();
+      setStatus("Kayıt silindi.");
+    }
+
+    function clearAll() {
+      if (serials.length === 0) return;
+      if (!confirm("Tüm seri numaraları silinsin mi?")) return;
+      serials = [];
+      saveSerials();
+      renderList();
+      setStatus("Liste temizlendi.");
+    }
+
+    function copyList() {
+      if (serials.length === 0) {
+        setStatus("Kopyalanacak kayıt yok.", "warn");
+        return;
+      }
+      navigator.clipboard.writeText(serials.join("\n")).then(
+        () => setStatus("Seri numaraları alt alta panoya kopyalandı.", "ok"),
+        () => setStatus("Kopyalama izni verilemedi.", "warn")
+      );
+    }
+
     function downloadCSV() {
-      const csv = "\uFEFFSeri Numarasi\n" + serials.map(s => `"${s.replace(/"/g, '""')}"`).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      if (serials.length === 0) {
+        setStatus("İndirilecek kayıt yok.", "warn");
+        return;
+      }
+      const csvContent =
+        "\uFEFFSeri Numarasi\n" +
+        serials.map((s) => `"${s.replace(/"/g, '""')}"`).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = "seri-numaralari.csv";
       a.click();
       URL.revokeObjectURL(url);
+      setStatus("CSV dosyası indirildi.", "ok");
     }
 
-    function copyAll() {
-      navigator.clipboard.writeText(serials.join("\n"));
-      warnEl.textContent = "Liste panoya kopyalandı.";
+    async function startCamera() {
+      if (isRunning) return;
+      try {
+        if (!html5QrCode) {
+          html5QrCode = new Html5Qrcode("reader");
+        }
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          { fps: 12, qrbox: { width: 230, height: 230 } },
+          (decodedText) => {
+            const now = Date.now();
+            if (decodedText === lastScanText && now - lastScanTime < 1500) return;
+            lastScanText = decodedText;
+            lastScanTime = now;
+            addSerial(decodedText);
+          },
+          () => {}
+        );
+        isRunning = true;
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        setStatus("Arka kamera aktif. QR kodu okutabilirsiniz.", "ok");
+      } catch (err) {
+        setStatus("Kamera açılamadı. Sayfanın HTTPS veya localhost üzerinde olduğundan emin olun.", "warn");
+      }
     }
 
-    function clearList() {
-      serials.length = 0;
-      warnEl.textContent = "";
-      updateUI();
-      input.focus();
+    async function stopCamera() {
+      if (!isRunning || !html5QrCode) return;
+      try {
+        await html5QrCode.stop();
+        isRunning = false;
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        setStatus("Kamera durduruldu.");
+      } catch {}
     }
+
+    renderList();
   </script>
 </body>
 </html>
